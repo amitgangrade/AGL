@@ -118,6 +118,11 @@ def format_diags(diags: list[dict], src: str, tests_line: int) -> str:
     return "\n".join(out)
 
 
+def _messages(diags: list[dict], limit: int = 8) -> list[str]:
+    """The first diagnostics as "CODE: message", kept in the results for error analysis."""
+    return [f"{d.get('code', '?')}: {d.get('message', '')}" for d in diags[:limit]]
+
+
 def eval_agl(code: str, prob: dict, flags: list[str], timeout: float) -> dict:
     """Compile and test one candidate. Returns an attempt record (+ private `_feedback`)."""
     src, tests_line = assemble_agl(code, prob["tests_agl"])
@@ -127,11 +132,11 @@ def eval_agl(code: str, prob: dict, flags: list[str], timeout: float) -> dict:
         ok, diags = agl.check(path, extra=flags)
         if not ok:
             return {"compiled": False, "passed": False, "tests_passed": 0, "codes": [d.get("code", "?") for d in diags] or ["UNKNOWN"],
-                    "_feedback": format_diags(diags, src, tests_line) or "the compiler rejected the program"}
+                    "messages": _messages(diags), "_feedback": format_diags(diags, src, tests_line) or "the compiler rejected the program"}
         r = agl.test(path, timeout=timeout, extra=flags)
     if not r["compiled"] and not r["timed_out"]:
         return {"compiled": False, "passed": False, "tests_passed": 0, "codes": [d.get("code", "?") for d in r["diagnostics"]] or ["UNKNOWN"],
-                "_feedback": format_diags(r["diagnostics"], src, tests_line)}
+                "messages": _messages(r["diagnostics"]), "_feedback": format_diags(r["diagnostics"], src, tests_line)}
     ok_all = r["compiled"] and r["failed"] == 0 and r["passed"] == prob["n_tests"] and not r["timed_out"]
     return {"compiled": True, "passed": ok_all, "tests_passed": r["passed"], "timed_out": r["timed_out"], "codes": []}
 
@@ -184,7 +189,7 @@ def solve(prob: dict, lang: str, model: Model, system: str, attempts: int, flags
             a = {"compiled": False, "passed": False, "tests_passed": 0, "codes": ["NO_CODE"],
                  "_feedback": f"your reply contained no ```{lang} code block"}
         fb = a.pop("_feedback", "")
-        a.update(attempt=k + 1, stop_reason=stop, tokens=u.total_tokens)
+        a.update(attempt=k + 1, stop_reason=stop, tokens=u.total_tokens, code=code)
         rec["attempts"].append(a)
         rec["n_attempts"] = k + 1
         rec["final_code"] = code
