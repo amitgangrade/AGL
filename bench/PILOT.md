@@ -53,3 +53,30 @@ reading, not a result.
 Claude Code adds about 1,100 tokens of fixed context to every request, the
 same in every condition. The absolute token counts are therefore a little
 higher than they would be through the API, but the comparisons hold.
+
+## Follow-up: fixing what the model got wrong (same day)
+
+A second AGL run kept each attempt's diagnostics. It reproduced the pilot
+(38.0% pass@1, 97.3% after feedback) and showed the cause: 234 of 351
+diagnostics were an unimported `list`, `str`, `int` or `float`. Forty-four of
+the 92 failed first attempts had no other error. The fixes were:
+
+- **Language:** a prelude of pure core modules (`list`, `str`, `int`, `float`,
+  `map`) that need no `use`. Modules with effects still need one.
+- **Standard library:** ranges take `start`/`end`, which the model guessed in
+  all 16 wrong-label errors, instead of `from`/`to`.
+- **Compiler:** a fix for `True`/`False`.
+- **Card:** the prelude, labels on your own functions, typed empty
+  collections.
+
+| AGL, Claude Haiku 5.5 | pass@1 | after feedback | failed first attempts | mean attempts | tokens per solved problem |
+|---|---|---|---|---|---|
+| before | 38.0% | 97.3% | 92 | 1.69 | 9,462 |
+| after | **88.0%** | **98.7%** | 17 | 1.11 | 6,338 |
+
+Python stays at 99.3%. Almost every remaining first-attempt error is
+**E0304**: a missing argument label, mostly on the model's own helper
+functions (51 of 55 diagnostics). That rule now accounts for most of AGL's
+remaining gap. Whether labels earn their cost is the question the
+`--relax=labels` ablation answers, ideally on the maintenance benchmark,
+where labels are meant to pay off.
