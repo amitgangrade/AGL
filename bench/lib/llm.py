@@ -43,6 +43,22 @@ PRICES = {
 }
 
 
+class FatalAPIError(RuntimeError):
+    """An API error no retry will fix (bad key, no permission, unknown model,
+    invalid request). Runners stop the whole run on it instead of recording a
+    failure for every remaining task."""
+
+
+def _raise_if_fatal(e: Exception) -> None:
+    try:
+        import anthropic
+    except ImportError:
+        return
+    fatal = (anthropic.AuthenticationError, anthropic.PermissionDeniedError, anthropic.NotFoundError, anthropic.BadRequestError)
+    if isinstance(e, fatal):
+        raise FatalAPIError(f"{type(e).__name__}: {e}") from e
+
+
 @dataclass
 class Usage:
     input_tokens: int = 0
@@ -158,7 +174,11 @@ class Model:
     def complete(self, system: str, user: str) -> tuple[str, Usage, str]:
         """One request. Returns (text, usage, stop_reason)."""
         usage = Usage()
-        r = self._create(system, [{"role": "user", "content": user}], None)
+        try:
+            r = self._create(system, [{"role": "user", "content": user}], None)
+        except Exception as e:
+            _raise_if_fatal(e)
+            raise
         usage.add_response(r.usage)
         return _text_of(r.content), usage, r.stop_reason
 
@@ -206,7 +226,8 @@ class Model:
                     res.tool_calls.append({"name": u.name, "input": inp, "is_error": is_err, "output_chars": len(out)})
                     results.append({"type": "tool_result", "tool_use_id": u.id, "content": out or "(no output)", "is_error": is_err})
                 messages.append({"role": "user", "content": results})
-        except Exception as e:  # API errors are recorded, not raised, so a sweep keeps going
+        except Exception as e:  # transient API errors are recorded, not raised, so a sweep keeps going
+            _raise_if_fatal(e)
             res.stop = "error"
             res.error = f"{type(e).__name__}: {e}"
         res.seconds = time.time() - t0
@@ -268,6 +289,18 @@ def _self_test() -> None:
     assert be.requests[0]["fallbacks"] == "default" and be.requests[0]["output_config"] == {"effort": "medium"}
     assert be.requests[1]["messages"][2]["content"][0]["tool_use_id"] == "t1"
     json.dumps(r.to_dict(with_transcript=True))
+    try:
+        import anthropic, httpx2
+        req = httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
+        bad = anthropic.AuthenticationError("invalid x-api-key", response=httpx2.Response(401, request=req), body=None)
+        boom = ScriptedBackend([lambda kw: (_ for _ in ()).throw(bad)])
+        try:
+            Model(backend=boom).run_agent("s", "u", [echo])
+            raise AssertionError("expected FatalAPIError")
+        except FatalAPIError:
+            pass
+    except ImportError:
+        pass
     print("llm.py self-test ok")
 
 

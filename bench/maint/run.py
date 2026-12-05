@@ -29,7 +29,7 @@ sys.path.insert(0, str(HERE.parent))
 
 import tasks as T  # noqa: E402
 from lib import agl  # noqa: E402
-from lib.llm import DEFAULT_EFFORT, DEFAULT_MODEL, Model, ScriptedBackend, Tool  # noqa: E402
+from lib.llm import DEFAULT_EFFORT, DEFAULT_MODEL, FatalAPIError, Model, ScriptedBackend, Tool  # noqa: E402
 
 RESULTS = HERE.parent / "results"
 OUT_CAP = 8000          # characters of tool output returned to the model
@@ -255,7 +255,8 @@ def run_task(task: Path, model: Model, condition: str, flags: list, max_turns: i
     edit_failures = sum(1 for c in res.tool_calls if c["name"] in EDIT_TOOLS and c["is_error"])
     ctx_chars = sum(c["output_chars"] for c in res.tool_calls if c["name"] in READ_TOOLS and not c["is_error"])
     row = {
-        "task": task.name, "kind": spec["kind"], "outcome": v["outcome"], "stop": res.stop,
+        # A transient API failure says nothing about the task: count it apart and leave it out of the rates.
+        "task": task.name, "kind": spec["kind"], "outcome": "api_error" if res.stop == "error" else v["outcome"], "stop": res.stop,
         "turns": res.turns, "tool_calls": by_name, "tool_errors": sum(1 for c in res.tool_calls if c["is_error"]),
         "edit_failures": edit_failures, "usage": res.usage.to_dict(), "cost_usd": res.usage.cost_usd(model.model),
         "seconds": round(res.seconds, 2), "context_tokens_read": round(ctx_chars / 4),
@@ -273,9 +274,11 @@ def run_task(task: Path, model: Model, condition: str, flags: list, max_turns: i
 
 def summarize(rows: list, meta: dict) -> dict:
     def agg(rs: list) -> dict:
+        api_errors = sum(1 for r in rs if r["outcome"] == "api_error")
+        rs = [r for r in rs if r["outcome"] != "api_error"]
         n = len(rs)
         if not n:
-            return {"n": 0}
+            return {"n": 0, "api_errors": api_errors}
         outcomes = {o: sum(1 for r in rs if r["outcome"] == o) for o in T.OUTCOMES}
         tool_calls: dict = {}
         for r in rs:
@@ -285,7 +288,7 @@ def summarize(rows: list, meta: dict) -> dict:
         succ = outcomes["success"]
         costs = [r["cost_usd"] for r in rs if r["cost_usd"] is not None]
         return {
-            "n": n, "outcomes": outcomes, "success_rate": round(succ / n, 3),
+            "n": n, "api_errors": api_errors, "outcomes": outcomes, "success_rate": round(succ / n, 3),
             "silent_regression_rate": round(outcomes["silent_regression"] / n, 3),
             "mean_turns": round(sum(r["turns"] for r in rs) / n, 1),
             "tool_calls": tool_calls, "edit_failures": sum(r["edit_failures"] for r in rs),
@@ -307,6 +310,8 @@ def summary_md(s: dict) -> str:
     L += [hdr, "|" + "---|" * 13]
 
     def row(name, a):
+        if not a.get("outcomes"):
+            return f"| {name} | 0 |" + " |" * 11
         oc = a["outcomes"]
         return (f"| {name} | {a['n']} | {oc['success']} | {oc['compile_fail']} | {oc['regression']} | "
                 f"{oc['silent_regression']} | {oc['incomplete']} | {a['mean_turns']} | {a['edit_failures']} | "
@@ -314,6 +319,8 @@ def summary_md(s: dict) -> str:
     for k, a in s["by_kind"].items():
         L.append(row(k, a))
     L.append(row("**all**", o))
+    if o.get("api_errors"):
+        L += ["", f"API errors (tasks left out of the table): {o['api_errors']}"]
     L += ["", "Tool calls (all tasks): " + ", ".join(f"{k}={v}" for k, v in sorted(o["tool_calls"].items())), ""]
     return "\n".join(L)
 
@@ -338,11 +345,15 @@ def run_all(args) -> int:
         r = run_task(t, model, args.condition, flags, args.max_turns, args.max_tokens_per_task, args.save_transcripts)
         print(f"{t.name}: {r['outcome']} turns={r['turns']} tokens={r['usage']['total_tokens']} edit_failures={r['edit_failures']}", flush=True)
         return r
-    with open(f"{stem}.jsonl", "w") as fh, ThreadPoolExecutor(max_workers=args.jobs) as ex:
-        for r in ex.map(one, tdirs):
-            rows.append(r)
-            fh.write(json.dumps(r) + "\n")
-            fh.flush()
+    try:
+        with open(f"{stem}.jsonl", "w") as fh, ThreadPoolExecutor(max_workers=args.jobs) as ex:
+            for r in ex.map(one, tdirs):
+                rows.append(r)
+                fh.write(json.dumps(r) + "\n")
+                fh.flush()
+    except FatalAPIError as e:  # bad key, unknown model: no point running the other tasks
+        print(f"stopped: {e}", file=sys.stderr)
+        return 1
     meta = {"condition": args.condition, "model": args.model, "effort": args.effort, "agl_flags": args.agl_flags,
             "timestamp": ts, "tasks_dir": str(args.tasks), "wall_seconds": round(time.time() - t_all, 1)}
     s = summarize(rows, meta)

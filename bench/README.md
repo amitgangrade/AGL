@@ -25,6 +25,16 @@ The harness calls the Claude API through the official Python SDK, which reads
 them. Every result file records tokens and cost, so runs can be compared on
 *tokens per solved task*, not tokens per request.
 
+To run both benchmarks once (Claude Haiku 5.5 by default, an estimated $1–3):
+
+```bash
+bench/pilot.sh
+```
+
+`LIMIT=3 bench/pilot.sh` is a smoke run, and `MODEL=claude-sonnet-5-5 bench/pilot.sh` changes the model.
+A run stops at the first error that no retry can fix (an invalid key, an unknown model). Transient API
+errors are counted apart from task outcomes.
+
 Each benchmark has an offline `--self-test` that replays scripted model
 responses, so the harness itself can be checked without an API key or cost.
 

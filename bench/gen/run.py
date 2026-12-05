@@ -29,7 +29,7 @@ REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "bench" / "lib"))
 sys.path.insert(0, str(HERE))
 import agl  # noqa: E402
-from llm import DEFAULT_EFFORT, DEFAULT_MODEL, Model, ScriptedBackend, Usage  # noqa: E402
+from llm import DEFAULT_EFFORT, DEFAULT_MODEL, FatalAPIError, Model, ScriptedBackend, Usage  # noqa: E402
 
 PROBLEMS = HERE / "problems"
 REFERENCE = HERE / "reference"
@@ -171,7 +171,9 @@ def solve(prob: dict, lang: str, model: Model, system: str, attempts: int, flags
     for k in range(max(1, attempts)):
         try:
             text, u, stop = model.complete(system, msg)
-        except Exception as e:  # record API failures, keep the sweep going
+        except FatalAPIError:  # bad key, unknown model: stop the run
+            raise
+        except Exception as e:  # record transient API failures, keep the sweep going
             rec["error"] = f"{type(e).__name__}: {e}"
             break
         usage.merge(u)
@@ -381,7 +383,10 @@ def main() -> None:
     model = None if args.reference else Model(args.model, args.effort)
     if args.reference:
         sys.path.insert(0, str(HERE))
-    recs, meta, path = run_all(probs, args, model, Path(args.out_dir))
+    try:
+        recs, meta, path = run_all(probs, args, model, Path(args.out_dir))
+    except FatalAPIError as e:
+        sys.exit(f"stopped: {e}")
     s = summarize(recs, meta)
     print(f"{meta['lang']}/{meta['model']}: {len(recs)} problems, pass@1 {100 * s['pass_at_1']:.1f}%, "
           f"after feedback {100 * s['pass_after_feedback']:.1f}%, mean attempts {s['mean_attempts']:.2f}, tokens {s['total_tokens']}, cost {s['cost_usd']}")
