@@ -90,6 +90,12 @@ def spec_by_name(repo, name):
     return next(s for s in repo.specs if s.name == name)
 
 
+def floor(repo, best: int) -> int:
+    """Smallest fan-in a task target may have: at least 3 callers normally; with
+    hubs, at least half of the most-used candidate's, so the change is wide."""
+    return max(3, best // 2) if repo.hubs else min(3, best)
+
+
 def pick(pool: list, rng: random.Random, variant: int):
     """Deterministic choice that cycles through a shuffled pool, so variants differ."""
     pool = sorted(pool, key=repr)
@@ -109,7 +115,7 @@ def build_rename_fn(repo: G.Repo, rng: random.Random, variant: int = 0) -> dict:
     cand = callers_of(repo)
     opts = [(k, len(v)) for k, v in cand.items() if k[1] in ("fee", "total")]
     best = max(c for _, c in opts)
-    pool = sorted(k for k, c in opts if c >= min(3, best))
+    pool = sorted(k for k, c in opts if c >= floor(repo, best))
     mod, old = pick(pool, rng, variant)
     new = {"fee": "handling_fee", "total": "line_total"}[old]
     ref = copy.deepcopy(repo)
@@ -155,7 +161,8 @@ def build_rename_fn(repo: G.Repo, rng: random.Random, variant: int = 0) -> dict:
 
 def build_add_variant(repo: G.Repo, rng: random.Random, variant: int = 0) -> dict:
     dependents = {s.idx: [t for t in repo.specs if t.deps and t.deps[0] == s.idx] for s in repo.specs}
-    pool = [s for s in repo.specs if len(dependents[s.idx]) >= 2] or [s for s in repo.specs if dependents[s.idx]]
+    best = max(len(v) for v in dependents.values())
+    pool = [s for s in repo.specs if len(dependents[s.idx]) >= (floor(repo, best) if repo.hubs else 2)] or [s for s in repo.specs if dependents[s.idx]]
     s = pick(pool, rng, variant)
     deps = dependents[s.idx]
     ref = copy.deepcopy(repo)
@@ -206,7 +213,11 @@ def _rank_chains(repo):
 
 def build_add_effect(repo: G.Repo, rng: random.Random, variant: int = 0) -> dict:
     chains = _rank_chains(repo)
-    mid = [r for r in chains if 4 <= len(chains[r]) <= 10]
+    if repo.hubs:  # the longest chains: the effect reaches the most functions
+        longest = max(len(c) for c in chains.values())
+        mid = [r for r in chains if len(chains[r]) >= floor(repo, longest)]
+    else:
+        mid = [r for r in chains if 4 <= len(chains[r]) <= 10]
     root = pick(mid or [max(chains, key=lambda r: len(chains[r]))], rng, variant)
     top = max(chains[root], key=lambda i: (repo.specs[i].layer, -i))
     ref = copy.deepcopy(repo)
@@ -316,7 +327,7 @@ def build_change_signature(repo: G.Repo, rng: random.Random, variant: int = 0) -
     cand = callers_of(repo)
     opts = [(k, len(v)) for k, v in cand.items() if k[1] == "fee"]
     best = max(c for _, c in opts)
-    mod, fn = pick([k for k, c in opts if c >= min(3, best)], rng, variant)
+    mod, fn = pick([k for k, c in opts if c >= floor(repo, best)], rng, variant)
     s = spec_by_name(repo, mod)
     ref = copy.deepcopy(repo)
     for m in ref.modules + [ref.main]:
@@ -375,8 +386,8 @@ def write_files(files: dict, root: Path) -> None:
         p.write_text(text)
 
 
-def make_task(kind: str, modules: int, seed: int, out: Path, variant: int = 0) -> Path:
-    repo = G.generate(modules, seed)
+def make_task(kind: str, modules: int, seed: int, out: Path, variant: int = 0, hubs: int = 0) -> Path:
+    repo = G.generate(modules, seed, hubs)
     rng = random.Random(f"{kind}/{seed}")
     t = BUILDERS[kind](repo, rng, variant)
     d = out / f"{kind}-{variant}"
@@ -392,7 +403,7 @@ def make_task(kind: str, modules: int, seed: int, out: Path, variant: int = 0) -
     # baseline: number of original tests (so deleting tests cannot pass)
     base = agl.test("main.agl", cwd=d / "repo")
     ref_run = _in_tmp_copy(d, lambda w: agl.test("main.agl", cwd=w))
-    v = {"kind": kind, "entry": "main.agl", "original_tests": ref_run["passed"], "modules": modules, "seed": seed,
+    v = {"kind": kind, "entry": "main.agl", "original_tests": ref_run["passed"], "modules": modules, "seed": seed, "hubs": hubs,
          "start_failed_tests": base["failed"], "meta": t["meta"], **t["verify"]}
     v.setdefault("hidden_runs", [])
     (d / "verify.json").write_text(json.dumps(v, indent=2) + "\n")
@@ -492,6 +503,7 @@ def main(argv=None) -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--kinds", default=",".join(KINDS))
     ap.add_argument("--per-kind", type=int, default=1)
+    ap.add_argument("--hubs", type=int, default=0, help="shared core modules many others depend on: wider, harder changes")
     ap.add_argument("--check-reference", action="store_true")
     a = ap.parse_args(argv)
     out = Path(a.out)
@@ -499,7 +511,7 @@ def main(argv=None) -> int:
     bad = 0
     for kind in a.kinds.split(","):
         for v in range(a.per_kind):
-            d = make_task(kind, a.modules, a.seed, out, v)
+            d = make_task(kind, a.modules, a.seed, out, v, a.hubs)
             line = f"{d.name}: {json.loads((d / 'verify.json').read_text())['meta']}"
             if a.check_reference:
                 c = check_reference(d)

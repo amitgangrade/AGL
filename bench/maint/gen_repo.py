@@ -157,6 +157,7 @@ class Repo:
     specs: list
     main: Module
     seed: int
+    hubs: int = 0
 
     def files(self) -> dict:
         out = {m.path: render_agl(m) for m in self.modules}
@@ -476,8 +477,16 @@ def _some(e): return Variant("Some", [(None, e)])
 NONE = Variant("None")
 
 
-def build_spec(n: int, rng: random.Random) -> list:
+# With hubs, a module's primary dependency is a hub with this probability, and
+# its secondary dependency with HUB_SECOND. Hubs model shared core modules: a
+# change to one reaches dozens of other modules.
+HUB_PRIMARY = 0.25
+HUB_SECOND = 0.4
+
+
+def build_spec(n: int, rng: random.Random, hubs: int = 0) -> list:
     L = n_layers(n)
+    hub_idx = list(range(min(hubs, max(1, n // L))))  # the first modules: all in layer 0
     specs: list[Spec] = []
     seen: dict[str, int] = {}
     for i in range(n):
@@ -494,8 +503,13 @@ def build_spec(n: int, rng: random.Random) -> list:
         deps: list[int] = []
         if layer > 0:
             lower = [s.idx for s in specs if s.layer == layer - 1]
-            deps.append(rng.choice(lower))
-            if rng.random() < 0.65:
+            if hubs and rng.random() < HUB_PRIMARY:
+                deps.append(rng.choice(hub_idx))
+            else:
+                deps.append(rng.choice(lower))
+            if hubs and rng.random() < HUB_SECOND and any(h != deps[0] for h in hub_idx):
+                deps.append(rng.choice([h for h in hub_idx if h != deps[0]]))
+            elif rng.random() < 0.65:
                 others = [s.idx for s in specs if s.layer < layer and s.idx != deps[0]]
                 if others:
                     deps.append(rng.choice(others))
@@ -656,9 +670,9 @@ def build_tests(m: Module, s: Spec, specs: list, sem: Sem):
         T_(Test("show and report run", [Do(_call("report", ListLit([mk(a), mk(b)])))]))
 
 
-def generate(n_modules: int, seed: int = 1) -> Repo:
+def generate(n_modules: int, seed: int = 1, hubs: int = 0) -> Repo:
     rng = random.Random(seed)
-    specs = build_spec(n_modules, rng)
+    specs = build_spec(n_modules, rng, hubs)
     sem = Sem(specs)
     modules = []
     for s in specs:
@@ -678,7 +692,7 @@ def generate(n_modules: int, seed: int = 1) -> Repo:
     main.funcs.append(Func("main", [], "Unit", effects=["io"], body=body))
     first = sinks[0]
     main.tests.append(Test("entry module links", [Assert(_b("==", Call("rank", [(None, _i(1))], first.name), _i(sem.rank(first.idx, 1))))]))
-    return Repo(modules, specs, main, seed)
+    return Repo(modules, specs, main, seed, hubs)
 
 
 # --------------------------------------------------------------------------
@@ -713,9 +727,10 @@ def main(argv=None) -> int:
     ap.add_argument("--modules", type=int, default=30)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--hubs", type=int, default=0, help="shared core modules many others depend on (harder tasks)")
     ap.add_argument("--no-verify", action="store_true", help="skip agl check/test")
     a = ap.parse_args(argv)
-    repo = generate(a.modules, a.seed)
+    repo = generate(a.modules, a.seed, a.hubs)
     out = Path(a.out)
     if out.exists():
         shutil.rmtree(out)

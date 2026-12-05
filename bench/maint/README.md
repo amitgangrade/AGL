@@ -47,6 +47,19 @@ Reference solutions are produced by transforming the model and re-rendering, and
 tests come from the Python mirror (`Sem`), not from running the toolchain. `--check-reference` asserts every
 reference verifies as `success` and every starting repo does not.
 
+### Hard mode: `--hubs N`
+
+On the default generator every module depends on one or two others, so a
+change reaches about 3 modules however large the codebase is, and every
+condition solves every task. `--hubs N` makes the first N modules shared core
+modules that others depend on: about 25% of modules take a hub as their
+primary dependency and 40% as their second. Task targets are then chosen
+among the most-used functions (at least half the fan-in of the widest
+candidate). At 300 modules with 6 hubs (`bench/hard.sh`), a rename or
+signature change reaches 19-28 modules, a new variant 13 modules of `match`es,
+and an added effect 44-53 functions. Without `--hubs` the tasks are
+unchanged.
+
 ## Running
 
 ```
