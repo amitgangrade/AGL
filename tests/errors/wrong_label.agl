@@ -1,0 +1,4 @@
+// expect: E0305
+module wrong_label
+fn area(width: Int, height: Int) -> Int { width * height }
+fn f() -> Int { area(3, h: 4) }

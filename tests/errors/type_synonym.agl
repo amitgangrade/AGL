@@ -1,0 +1,3 @@
+// expect: E0202
+module type_synonym
+fn f(s: String) -> Int { 0 }

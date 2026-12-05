@@ -1,0 +1,3 @@
+// expect: E0101
+module bang_operator
+fn f(a: Bool) -> Bool { !a }

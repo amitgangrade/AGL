@@ -1,0 +1,6 @@
+// expect: E0344
+module method_call
+use std.list
+fn count(xs: List[Int]) -> Int {
+  xs.len()
+}

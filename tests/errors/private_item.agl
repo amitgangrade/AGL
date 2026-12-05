@@ -1,0 +1,4 @@
+// expect: E0208
+module private_item
+use helper.{secret}
+fn f() -> Int { secret() }

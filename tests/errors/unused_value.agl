@@ -1,0 +1,7 @@
+// expect: E0370
+module unused_value
+use std.list
+fn f(xs: List[Int]) -> List[Int] {
+  list.push(xs, item: 1)
+  xs
+}

@@ -1,0 +1,40 @@
+/// Plane geometry primitives.
+module geometry.shapes
+
+use std.float
+
+/// A point in the plane.
+pub type Point = {
+  x: Float
+  y: Float
+}
+
+/// A closed 2D shape.
+pub enum Shape {
+  Circle(center: Point, radius: Float)
+  Rect(min: Point, max: Point)
+  Triangle(a: Point, b: Point, c: Point)
+}
+
+/// Build an axis-aligned rectangle from two corners.
+pub fn rect(min: Point, max: Point) -> Shape
+  requires min.x <= max.x and min.y <= max.y
+{
+  Shape.Rect(min: min, max: max)
+}
+
+/// Area of a shape. Never negative.
+pub fn area(shape: Shape) -> Float
+  ensures result >= 0.0
+{
+  match shape {
+    Shape.Circle(_, r) => 3.141592653589793 * r * r
+    Shape.Rect(lo, hi) => (hi.x - lo.x) * (hi.y - lo.y)
+    Shape.Triangle(a, b, c) => float.abs((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)) / 2.0
+  }
+}
+
+test "triangle area" {
+  let t = Shape.Triangle(a: Point { x: 0.0, y: 0.0 }, b: Point { x: 4.0, y: 0.0 }, c: Point { x: 0.0, y: 3.0 })
+  assert area(t) == 6.0
+}

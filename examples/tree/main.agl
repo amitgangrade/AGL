@@ -1,0 +1,94 @@
+/// A generic persistent binary search tree. The ordering is passed in as a
+/// function, so the tree works for any element type.
+module main
+
+use std.io
+use std.list
+use std.str
+
+/// A binary search tree holding values of type `T`.
+enum Tree[T] {
+  Leaf
+  Node(left: Tree[T], value: T, right: Tree[T])
+}
+
+/// Insert `value`, keeping the tree ordered by `cmp` (negative, 0, positive).
+fn insert[T](tree: Tree[T], value: T, cmp: fn(T, T) -> Int) -> Tree[T] {
+  match tree {
+    Tree.Leaf => Tree.Node(left: Tree.Leaf, value: value, right: Tree.Leaf)
+    Tree.Node(l, v, r) => {
+      let c = cmp(value, v)
+      if c < 0 {
+        Tree.Node(left: insert(l, value: value, cmp: cmp), value: v, right: r)
+      } else if c > 0 {
+        Tree.Node(left: l, value: v, right: insert(r, value: value, cmp: cmp))
+      } else {
+        tree
+      }
+    }
+  }
+}
+
+/// True when some element compares equal to `value`.
+fn contains[T](tree: Tree[T], value: T, cmp: fn(T, T) -> Int) -> Bool {
+  match tree {
+    Tree.Leaf => false
+    Tree.Node(l, v, r) => {
+      let c = cmp(value, v)
+      if c == 0 { true } else if c < 0 { contains(l, value: value, cmp: cmp) } else { contains(r, value: value, cmp: cmp) }
+    }
+  }
+}
+
+/// Elements in ascending order.
+fn to_list[T](tree: Tree[T]) -> List[T] {
+  match tree {
+    Tree.Leaf => []
+    Tree.Node(l, v, r) => list.concat(list.push(to_list(l), item: v), other: to_list(r))
+  }
+}
+
+fn depth[T](tree: Tree[T]) -> Int
+  ensures result >= 0
+{
+  match tree {
+    Tree.Leaf => 0
+    Tree.Node(l, _, r) => {
+      let dl = depth(l)
+      let dr = depth(r)
+      if dl > dr { dl + 1 } else { dr + 1 }
+    }
+  }
+}
+
+fn compare_int(a: Int, b: Int) -> Int {
+  a - b
+}
+
+fn compare_len(a: Str, b: Str) -> Int {
+  str.len(a) - str.len(b)
+}
+
+fn main() -> Unit with io {
+  var nums: Tree[Int] = Tree.Leaf
+  for n in [50, 30, 70, 20, 40, 60, 80, 30] {
+    nums = insert(nums, value: n, cmp: compare_int)
+  }
+  io.print("sorted: {to_list(nums)}")
+  io.print("depth: {depth(nums)}")
+  io.print("contains 60? {contains(nums, value: 60, cmp: compare_int)}")
+  io.print("contains 65? {contains(nums, value: 65, cmp: compare_int)}")
+
+  let words = list.fold(["ccc", "a", "bb", "dddd"], init: Tree.Leaf, f: fn(t: Tree[Str], w: Str) -> Tree[Str] {
+    insert(t, value: w, cmp: compare_len)
+  })
+  io.print("words by length: {to_list(words)}")
+}
+
+test "tree sorts and deduplicates" {
+  var t: Tree[Int] = Tree.Leaf
+  for n in [3, 1, 2, 3, 1] {
+    t = insert(t, value: n, cmp: compare_int)
+  }
+  assert to_list(t) == [1, 2, 3]
+}

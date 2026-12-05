@@ -1,0 +1,10 @@
+/// The smallest complete AGL program.
+module main
+
+use std.io
+
+/// Entry point: printing is an effect, so `main` declares `io`.
+fn main() -> Unit with io {
+  let name = "AGL"
+  io.print("Hello from {name}!")
+}

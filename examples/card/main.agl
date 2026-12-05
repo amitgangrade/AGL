@@ -1,0 +1,94 @@
+/// Every code sample from docs/LANGUAGE_CARD.md, compiled and tested.
+module main
+
+use std.io
+use std.list
+
+/// A 2D point.
+pub type Point = {
+  x: Float
+  y: Float
+}
+
+pub enum Shape {
+  Circle(center: Point, radius: Float)
+  Rect(min: Point, max: Point)
+  Empty
+}
+
+enum Tree[T] {
+  Leaf
+  Node(left: Tree[T], value: T, right: Tree[T])
+}
+
+/// Docs use `///` and attach to the next item.
+pub fn area(shape: Shape) -> Float
+  ensures result >= 0.0
+{
+  match shape {
+    Shape.Circle(_, r) => 3.14159 * r * r
+    Shape.Rect(lo, hi) => (hi.x - lo.x) * (hi.y - lo.y)
+    Shape.Empty => 0.0
+  }
+}
+
+fn safe_div(a: Int, b: Int) -> Result[Int, Str]
+  requires a >= 0
+{
+  if b == 0 { return Err("division by zero") }
+  Ok(a / b)
+}
+
+fn rect(min: Point, max: Point) -> Shape {
+  Shape.Rect(min: min, max: max)
+}
+
+fn size[T](tree: Tree[T]) -> Int {
+  match tree {
+    Tree.Leaf => 0
+    Tree.Node(l, _, r) => size(l) + 1 + size(r)
+  }
+}
+
+fn classify(opt: Option[Int]) -> Int {
+  match opt {
+    Some(v) if v > 0 => v
+    Some(_) => 0
+    None => -1
+  }
+}
+
+fn parse_and_double(text: Str) -> Option[Int] {
+  let v = parse(text)?
+  Some(v * 2)
+}
+
+fn parse(text: Str) -> Option[Int] {
+  if text == "21" { Some(21) } else { None }
+}
+
+fn main() -> Unit with io {
+  io.print("area = {area(Shape.Empty)}")
+  let origin = Point { x: 0.0, y: 0.0 }
+  let corner = Point { x: 2.0, y: 1.0 }
+  let r = rect(origin, max: corner)
+  let p = origin with { x: 1.0 }
+  var xs = [1, 2, 3]
+  xs = list.push(xs, item: 4)
+  let f = fn(x: Int) -> Int { x * 2 }
+  var count = 0
+  for x in xs { count = count + f(x) }
+  for i in 0..3 { count = count + i }
+  var i = 0
+  while i < 2 { i = i + 1 }
+  let a = 3
+  let b = 4
+  let bigger = if a > b { a } else { b }
+  io.print("{area(r)} {p.x} {count} {bigger} {classify(Some(5))} {parse_and_double("21")}")
+  io.print("x = {a}, total = {a + b}, tree size = {size(Tree.Node(left: Tree.Leaf, value: 1, right: Tree.Leaf))}")
+  assert list.len(xs) == 4
+}
+
+test "safe_div rejects zero" {
+  assert safe_div(1, b: 0) == Err("division by zero")
+}

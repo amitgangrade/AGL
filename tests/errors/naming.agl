@@ -1,0 +1,3 @@
+// expect: E0501
+module naming
+fn computeTotal(x: Int) -> Int { x }

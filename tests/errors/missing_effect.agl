@@ -1,0 +1,6 @@
+// expect: E0401
+module missing_effect
+use std.io
+fn greet(name: Str) -> Unit {
+  io.print("hi {name}")
+}

@@ -1,0 +1,3 @@
+// expect: E0402
+module unknown_effect
+fn f() -> Unit with network { }

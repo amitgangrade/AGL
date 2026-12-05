@@ -1,0 +1,4 @@
+// expect: E0210
+module cycle_a
+use cycle_b
+fn f() -> Int { 1 }

@@ -1,0 +1,123 @@
+/// Inventory management: errors as values, `?` propagation, contracts,
+/// immutable records updated with `with`.
+module main
+
+use std.io
+use std.list
+use std.map
+
+/// Why a stock operation failed.
+enum StockError {
+  UnknownItem(sku: Str)
+  Insufficient(sku: Str, wanted: Int, available: Int)
+}
+
+/// One line of a customer order.
+type Order = {
+  sku: Str
+  qty: Int
+}
+
+/// Stock levels keyed by SKU.
+type Inventory = {
+  levels: Map[Str, Int]
+}
+
+fn empty() -> Inventory {
+  Inventory { levels: map.new() }
+}
+
+/// Units in stock for `sku` (0 when unknown).
+fn level(inv: Inventory, sku: Str) -> Int
+  ensures result >= 0
+{
+  match map.get(inv.levels, key: sku) {
+    Some(n) => n
+    None => 0
+  }
+}
+
+/// Add `qty` units of `sku`.
+fn restock(inv: Inventory, sku: Str, qty: Int) -> Inventory
+  requires qty > 0
+  ensures level(result, sku: sku) == level(inv, sku: sku) + qty
+{
+  let current = level(inv, sku: sku)
+  inv with { levels: map.set(inv.levels, key: sku, value: current + qty) }
+}
+
+/// Remove `qty` units of `sku`; fails when the item is unknown or short.
+fn take(inv: Inventory, sku: Str, qty: Int) -> Result[Inventory, StockError]
+  requires qty > 0
+{
+  let available = match map.get(inv.levels, key: sku) {
+    Some(n) => n
+    None => return Err(StockError.UnknownItem(sku))
+  }
+  if available < qty {
+    return Err(StockError.Insufficient(sku: sku, wanted: qty, available: available))
+  }
+  Ok(inv with { levels: map.set(inv.levels, key: sku, value: available - qty) })
+}
+
+/// Apply every order, stopping at the first failure.
+fn fulfil(inv: Inventory, orders: List[Order]) -> Result[Inventory, StockError] {
+  var current = inv
+  for o in orders {
+    current = take(current, sku: o.sku, qty: o.qty)?
+  }
+  Ok(current)
+}
+
+fn describe(err: StockError) -> Str {
+  match err {
+    StockError.UnknownItem(sku) => "unknown item `{sku}`"
+    StockError.Insufficient(sku, wanted, available) => "wanted {wanted} of `{sku}` but only {available} left"
+  }
+}
+
+fn report(inv: Inventory) -> Unit with io {
+  for sku in map.keys(inv.levels) {
+    io.print("  {sku}: {level(inv, sku: sku)}")
+  }
+}
+
+fn main() -> Unit with io {
+  var inv = empty()
+  inv = restock(inv, sku: "apple", qty: 10)
+  inv = restock(inv, sku: "pear", qty: 4)
+  io.print("initial stock:")
+  report(inv)
+
+  let good = [Order { sku: "apple", qty: 3 }, Order { sku: "pear", qty: 4 }]
+  match fulfil(inv, orders: good) {
+    Ok(after) => {
+      io.print("after {list.len(good)} orders:")
+      report(after)
+    }
+    Err(e) => io.print("failed: {describe(e)}")
+  }
+
+  let bad = [Order { sku: "apple", qty: 1 }, Order { sku: "plum", qty: 1 }]
+  match fulfil(inv, orders: bad) {
+    Ok(_) => io.print("unexpected success")
+    Err(e) => io.print("failed: {describe(e)}")
+  }
+}
+
+test "take more than available fails" {
+  let inv = restock(empty(), sku: "apple", qty: 2)
+  match take(inv, sku: "apple", qty: 5) {
+    Ok(_) => assert false
+    Err(e) => assert describe(e) == "wanted 5 of `apple` but only 2 left"
+  }
+}
+
+test "fulfil applies every order" {
+  let inv = restock(empty(), sku: "apple", qty: 5)
+  let orders = [Order { sku: "apple", qty: 2 }, Order { sku: "apple", qty: 2 }]
+  match fulfil(inv, orders: orders) {
+    Ok(after) => assert level(after, sku: "apple") == 1
+    Err(_) => assert false
+  }
+}

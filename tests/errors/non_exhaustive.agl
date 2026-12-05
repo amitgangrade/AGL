@@ -1,0 +1,9 @@
+// expect: E0320
+module non_exhaustive
+enum Color { Red, Green, Blue }
+fn name(c: Color) -> Str {
+  match c {
+    Color.Red => "red"
+    Color.Green => "green"
+  }
+}

@@ -1,0 +1,43 @@
+/// Runtime failures must be precise and blame the right code.
+module contracts
+
+/// Integer square root.
+fn isqrt(n: Int) -> Int
+  requires n >= 0
+  ensures result * result <= n and (result + 1) * (result + 1) > n
+{
+  var r = 0
+  while (r + 1) * (r + 1) <= n {
+    r = r + 1
+  }
+  r
+}
+
+/// Deliberately buggy: off by one.
+fn bad_isqrt(n: Int) -> Int
+  requires n >= 0
+  ensures result * result <= n
+{
+  isqrt(n) + 1
+}
+
+test "isqrt works" {
+  assert isqrt(17) == 4
+}
+
+test "precondition blames the caller" {
+  let _ = isqrt(-1)
+}
+
+test "postcondition blames the callee" {
+  let _ = bad_isqrt(10)
+}
+
+test "assertion shows both sides" {
+  assert isqrt(16) == 5
+}
+
+test "overflow is checked" {
+  let big = 9223372036854775807
+  let _ = big + 1
+}

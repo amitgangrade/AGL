@@ -1,0 +1,4 @@
+// expect: E0361
+module try_mismatch
+use std.int
+fn f(s: Str) -> Int { int.parse(s)? }

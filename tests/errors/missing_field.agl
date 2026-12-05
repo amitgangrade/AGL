@@ -1,0 +1,4 @@
+// expect: E0341
+module missing_field
+type Point = { x: Int, y: Int }
+fn f() -> Point { Point { x: 1 } }

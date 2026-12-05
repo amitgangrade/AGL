@@ -1,0 +1,3 @@
+module cycle_b
+use cycle_a
+fn g() -> Int { 2 }

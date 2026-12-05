@@ -1,0 +1,9 @@
+// expect: E0332
+module lambda_capture
+use std.list
+fn f(xs: List[Int]) -> Int {
+  var total = 0
+  let _ = list.map(xs, f: fn(x: Int) -> Int { total = total + x
+ x })
+  total
+}

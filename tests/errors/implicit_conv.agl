@@ -1,0 +1,3 @@
+// expect: E0312
+module implicit_conv
+fn f(a: Int, b: Float) -> Float { a + b }

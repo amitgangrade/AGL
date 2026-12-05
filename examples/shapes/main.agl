@@ -1,0 +1,26 @@
+/// Uses a second module and higher-order list functions.
+module main
+
+use std.io
+use std.list
+use geometry.shapes.{Point, Shape, area, rect}
+
+fn main() -> Unit with io {
+  let origin = Point { x: 0.0, y: 0.0 }
+  let shapes = [
+    Shape.Circle(center: origin, radius: 1.0),
+    rect(origin, max: Point { x: 2.0, y: 3.0 }),
+    Shape.Triangle(a: origin, b: Point { x: 4.0, y: 0.0 }, c: Point { x: 0.0, y: 3.0 }),
+  ]
+  for s in shapes {
+    io.print("{s} has area {area(s)}")
+  }
+  let areas = list.map(shapes, f: area)
+  let total = list.fold(areas, init: 0.0, f: fn(acc: Float, a: Float) -> Float { acc + a })
+  io.print("total area: {total}")
+}
+
+test "rect area" {
+  let r = rect(Point { x: 0.0, y: 0.0 }, max: Point { x: 2.0, y: 3.0 })
+  assert area(r) == 6.0
+}

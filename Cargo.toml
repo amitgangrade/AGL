@@ -1,0 +1,15 @@
+[package]
+name = "agl"
+version = "0.1.0"
+edition = "2021"
+description = "AGL: a programming language designed for LLMs to write and maintain very large codebases"
+license = "MIT"
+
+[[bin]]
+name = "agl"
+path = "src/main.rs"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3

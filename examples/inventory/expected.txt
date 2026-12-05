@@ -1,0 +1,7 @@
+initial stock:
+  apple: 10
+  pear: 4
+after 2 orders:
+  apple: 7
+  pear: 0
+failed: unknown item `plum`

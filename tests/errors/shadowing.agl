@@ -1,0 +1,6 @@
+// expect: E0502
+module shadowing
+fn f(x: Int) -> Int {
+  let x = x + 1
+  x
+}

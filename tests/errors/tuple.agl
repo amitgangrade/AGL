@@ -1,0 +1,4 @@
+// expect: E0117
+module tuple
+fn f() -> Int { let p = (1, 2)
+ 0 }

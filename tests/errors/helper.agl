@@ -1,0 +1,2 @@
+module helper
+fn secret() -> Int { 1 }

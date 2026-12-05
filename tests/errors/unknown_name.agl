@@ -1,0 +1,3 @@
+// expect: E0201
+module unknown_name
+fn compute(value: Int) -> Int { valeu * 2 }

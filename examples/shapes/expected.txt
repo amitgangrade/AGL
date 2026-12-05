@@ -1,0 +1,4 @@
+Shape.Circle(center: Point { x: 0.0, y: 0.0 }, radius: 1.0) has area 3.141592653589793
+Shape.Rect(min: Point { x: 0.0, y: 0.0 }, max: Point { x: 2.0, y: 3.0 }) has area 6.0
+Shape.Triangle(a: Point { x: 0.0, y: 0.0 }, b: Point { x: 4.0, y: 0.0 }, c: Point { x: 0.0, y: 3.0 }) has area 6.0
+total area: 15.141592653589793
