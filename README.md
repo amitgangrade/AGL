@@ -37,6 +37,7 @@ pub fn take(inv: Inventory, sku: Str, qty: Int) -> Result[Inventory, StockError]
 | [docs/DESIGN.md](docs/DESIGN.md) | Research basis, principles, scaling and cross-platform architecture, risks, roadmap |
 | [docs/SPEC.md](docs/SPEC.md) | Language specification |
 | [docs/LANGUAGE_CARD.md](docs/LANGUAGE_CARD.md) | ~1,500-token reference to put in an LLM's prompt (`agl card`) |
+| [docs/MCP.md](docs/MCP.md) | Using AGL from coding agents (Claude Code and others) through the MCP server |
 
 ## Quick start
 
@@ -71,6 +72,13 @@ cargo build --release
 | `context F name` | A minimal context pack: a definition, its dependencies' signatures, and its users |
 | `explain E0401` | What a diagnostic means and how to fix it |
 | `card` | The language card |
+| `users F name [--json]` | Every reference to a definition (or one variant): calls, qualified uses, types, patterns, `use` lists |
+| `effects F fn [--json]` | The effects a function declares and the transitive set its callees declare: proof that it is pure |
+| `edit replace\|add\|delete F ...` | Structural edits by definition name; text outside the edit is kept byte for byte; re-checks; `--atomic` |
+| `rename F name new_name` | Renames a function, type, enum or variant and every reference across modules |
+| `fix F [--dry-run]` | Applies every machine-applicable fix, re-checks, repeats until none remain |
+| `hash F [--json]` | A hash of each module interface and each definition (groundwork for incremental re-checking) |
+| `mcp [--root DIR]` | Model Context Protocol server exposing all of the above to coding agents ([docs/MCP.md](docs/MCP.md)) |
 
 Examples of what the checker catches, each with a fix:
 
@@ -107,6 +115,7 @@ tests/       end-to-end tests: examples, 20+ error cases, runtime contract failu
 
 This is version 0.1: the language design and a working reference implementation
 (type, effect and contract checker plus interpreter). The interpreter runs anywhere
-Rust runs. The native C/LLVM/WASM backends, formatter, index server, structural
-edit API and static contract verification are on the
+Rust runs. Agents get structural edits by name, reference and effect queries,
+`agl fix` and an MCP server. The native C/LLVM/WASM backends, formatter, persistent
+index/LSP server, incremental checking and static contract verification are on the
 [roadmap](docs/DESIGN.md#10-roadmap).
