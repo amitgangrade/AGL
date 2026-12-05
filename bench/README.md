@@ -47,6 +47,7 @@ bench/pilot.sh
 ```
 
 `LIMIT=3 bench/pilot.sh` is a smoke run, and `MODEL=claude-sonnet-5-5 bench/pilot.sh` changes the model.
+The first pilot's results are in [PILOT.md](PILOT.md).
 A run stops at the first error that no retry can fix (an invalid key, an unknown model, a used-up
 plan limit). Transient API errors are counted apart from task outcomes.
 
