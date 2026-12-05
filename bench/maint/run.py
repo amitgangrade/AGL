@@ -29,7 +29,7 @@ sys.path.insert(0, str(HERE.parent))
 
 import tasks as T  # noqa: E402
 from lib import agl  # noqa: E402
-from lib.llm import DEFAULT_EFFORT, DEFAULT_MODEL, FatalAPIError, Model, ScriptedBackend, Tool  # noqa: E402
+from lib.llm import DEFAULT_EFFORT, DEFAULT_MODEL, FatalAPIError, Model, ScriptedBackend, Tool, make_model  # noqa: E402
 
 RESULTS = HERE.parent / "results"
 OUT_CAP = 8000          # characters of tool output returned to the model
@@ -305,7 +305,7 @@ def summarize(rows: list, meta: dict) -> dict:
 def summary_md(s: dict) -> str:
     o = s["overall"]
     L = [f"# Maintenance benchmark: {s['condition']} / {s['model']}", "",
-         f"Tasks: {o['n']}  ·  flags: `{s.get('agl_flags') or ''}`  ·  {s['timestamp']}", ""]
+         f"Tasks: {o['n']}  ·  flags: `{s.get('agl_flags') or ''}`  ·  via {s.get('via') or 'api'}  ·  {s['timestamp']}", ""]
     hdr = "| kind | n | success | compile_fail | regression | silent_regr | incomplete | turns | edit fails | tokens/task | tokens/success | ctx tokens | cost $ |"
     L += [hdr, "|" + "---|" * 13]
 
@@ -332,9 +332,7 @@ def run_all(args) -> int:
         tdirs = tdirs[: args.limit]
     if not tdirs:
         raise SystemExit(f"no tasks under {args.tasks}")
-    if not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")):
-        print("warning: no ANTHROPIC_API_KEY set; relying on the SDK's other credential sources", file=sys.stderr)
-    model = Model(args.model, args.effort)
+    model = make_model(args.model, args.effort, args.via)
     RESULTS.mkdir(parents=True, exist_ok=True)
     ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     stem = RESULTS / f"maint-{args.condition}-{args.model}-{ts}"
@@ -354,7 +352,7 @@ def run_all(args) -> int:
     except FatalAPIError as e:  # bad key, unknown model: no point running the other tasks
         print(f"stopped: {e}", file=sys.stderr)
         return 1
-    meta = {"condition": args.condition, "model": args.model, "effort": args.effort, "agl_flags": args.agl_flags,
+    meta = {"condition": args.condition, "model": args.model, "effort": args.effort, "via": model.via, "agl_flags": args.agl_flags,
             "timestamp": ts, "tasks_dir": str(args.tasks), "wall_seconds": round(time.time() - t_all, 1)}
     s = summarize(rows, meta)
     Path(f"{stem}.json").write_text(json.dumps(s, indent=2) + "\n")
@@ -475,18 +473,14 @@ def self_test() -> int:
         old, RESULTS = RESULTS, tmp / "results"
         try:
             args = argparse.Namespace(tasks=str(tmp / "tasks"), limit=1, condition="plain", model="scripted", effort=None,
-                                      agl_flags="", max_turns=3, max_tokens_per_task=None, jobs=1, save_transcripts=False)
-            real = Model
-
-            class Scripted(real):
-                def __init__(self, m, e):
-                    super().__init__(m, e, backend=ScriptedBackend([_say("nothing to do")]))
-            globals()["Model"] = Scripted
+                                      agl_flags="", max_turns=3, max_tokens_per_task=None, jobs=1, save_transcripts=False,
+                                      via="api")
+            real = make_model
+            globals()["make_model"] = lambda m, e, via: Model(m, e, backend=ScriptedBackend([_say("nothing to do")]))
             try:
-                os.environ.setdefault("ANTHROPIC_API_KEY", "x")
                 run_all(args)
             finally:
-                globals()["Model"] = real
+                globals()["make_model"] = real
             files = sorted(p.name for p in (tmp / "results").iterdir())
             assert len(files) == 3 and {f.rsplit(".", 1)[1] for f in files} == {"jsonl", "json", "md"}, files
         finally:
@@ -501,6 +495,8 @@ def main(argv=None) -> int:
     ap.add_argument("--condition", default="tools", choices=sorted(CONDITIONS))
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--effort", default=DEFAULT_EFFORT)
+    ap.add_argument("--via", choices=["auto", "api", "claude-code"], default="auto",
+                    help="api: Claude API key; claude-code: `claude -p` (e.g. a Claude subscription); auto: the API if a key is set")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--agl-flags", default="", help="extra flags passed to every agl call (the agent's tools and the verifier)")
     ap.add_argument("--max-turns", type=int, default=60)

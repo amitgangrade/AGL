@@ -4,15 +4,18 @@
 #   bench/pilot.sh                  # Claude Haiku 5.5, full pilot (estimated $1-3)
 #   LIMIT=3 bench/pilot.sh          # smoke run: 3 problems / 3 tasks per condition
 #   MODEL=claude-sonnet-5-5 bench/pilot.sh
+#   VIA=api bench/pilot.sh          # force the API backend
 #
-# Needs ANTHROPIC_API_KEY. Results land in bench/results/ (one .jsonl, .json and
-# .md per run). Cost caps: 3 attempts per generation problem; 40 turns and
-# 600k tokens per maintenance task.
+# Runs through the Claude API when ANTHROPIC_API_KEY is set, otherwise through
+# Claude Code (`claude -p`) on whatever it is signed in with, such as a Claude
+# subscription. Results land in bench/results/ (one .jsonl, .json and .md per
+# run). Caps: 3 attempts per generation problem; 40 turns and 600k tokens per
+# maintenance task.
 set -euo pipefail
 
 MODEL="${MODEL:-claude-haiku-5-5}"
 EFFORT="${EFFORT:-medium}"
-: "${ANTHROPIC_API_KEY:?set the ANTHROPIC_API_KEY environment variable first}"
+VIA="${VIA:-auto}"
 LIM=()
 if [ -n "${LIMIT:-}" ]; then LIM=(--limit "$LIMIT"); fi
 
@@ -26,12 +29,12 @@ echo "== maintenance tasks: 2 per kind, 30-module repo"
 python3 bench/maint/tasks.py --modules 30 --seed 1 --per-kind 2 --out "$TASKS" --check-reference
 
 echo "== generation: AGL, then Python"
-python3 bench/gen/run.py --lang agl --model "$MODEL" --effort "$EFFORT" --attempts 3 --jobs 4 "${LIM[@]}"
-python3 bench/gen/run.py --lang python --model "$MODEL" --effort "$EFFORT" --attempts 3 --jobs 4 "${LIM[@]}"
+python3 bench/gen/run.py --lang agl --model "$MODEL" --effort "$EFFORT" --via "$VIA" --attempts 3 --jobs 4 "${LIM[@]}"
+python3 bench/gen/run.py --lang python --model "$MODEL" --effort "$EFFORT" --via "$VIA" --attempts 3 --jobs 4 "${LIM[@]}"
 
 for c in plain tools edit; do
   echo "== maintenance: condition $c"
-  python3 bench/maint/run.py --tasks "$TASKS" --condition "$c" --model "$MODEL" --effort "$EFFORT" \
+  python3 bench/maint/run.py --tasks "$TASKS" --condition "$c" --model "$MODEL" --effort "$EFFORT" --via "$VIA" \
     --max-turns 40 --max-tokens-per-task 600000 --jobs 2 "${LIM[@]}"
 done
 

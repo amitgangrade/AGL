@@ -1,11 +1,21 @@
 """Model access for the AGL benchmarks.
 
-One small layer over the Anthropic Python SDK, shared by the generation and
-maintenance benchmarks:
+One small layer shared by the generation and maintenance benchmarks, with two
+interchangeable implementations:
 
-* `Model.complete(system, user)`       - one request, text back.
-* `Model.run_agent(system, user, tools)` - a manual tool-use loop with
-  per-run token accounting, a turn cap and a token budget.
+* `Model` calls the Claude API through the Anthropic Python SDK (needs
+  `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN` or an `ant auth login` profile).
+* `ClaudeCodeModel` runs every request through Claude Code's headless mode
+  (`claude -p`), so it uses whatever Claude Code is signed in with, such as a
+  Claude subscription, and needs no API key.
+
+Both offer:
+
+* `complete(system, user)`          - one request, text back.
+* `run_agent(system, user, tools)`  - a tool-use loop with per-run token
+  accounting, a turn cap and a token budget.
+
+`make_model(model, effort, via)` picks one (`via`: api, claude-code or auto).
 
 Every run records `Usage` (input, output, cache read/write tokens and
 requests), so benchmarks can report tokens per *successful* task.
@@ -13,16 +23,20 @@ requests), so benchmarks can report tokens per *successful* task.
 Offline use: pass `backend=ScriptedBackend([...])` to replay canned responses.
 The harnesses use this in their self-tests, so they can be checked without an
 API key.
-
-Credentials: the SDK resolves `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN` or an
-`ant auth login` profile.
 """
 
 from __future__ import annotations
 
 import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
 import time
 from dataclasses import dataclass, field
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from types import SimpleNamespace
 from typing import Any, Callable
 
@@ -143,6 +157,8 @@ def _text_of(content: list) -> str:
 
 
 class Model:
+    via = "api"
+
     def __init__(self, model: str = DEFAULT_MODEL, effort: str | None = DEFAULT_EFFORT,
                  max_tokens: int = 16000, backend: Any = None):
         self.model = model
@@ -241,6 +257,329 @@ class Model:
 
 
 # ---------------------------------------------------------------------------
+# Claude Code backend: the same interface, run through `claude -p`.
+
+class _ToolServer:
+    """A minimal MCP server (streamable HTTP, JSON responses) on 127.0.0.1
+    that serves `Tool` objects from this process to one Claude Code run.
+
+    Tool calls run one at a time, in this process, so the tools keep working
+    on the same in-memory state as with the API backend. Every call is
+    recorded the way `Model.run_agent` records it."""
+
+    def __init__(self, tools: list[Tool]):
+        self.tools = {t.name: t for t in tools}
+        self.calls: list[dict] = []
+        self._lock = threading.Lock()
+        server = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *a):  # keep the benchmark output clean
+                pass
+
+            def _send(self, code: int, body: Any = None):
+                data = b"" if body is None else json.dumps(body).encode()
+                self.send_response(code)
+                if body is not None:
+                    self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def do_POST(self):
+                try:
+                    msg = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"null")
+                except json.JSONDecodeError:
+                    return self._send(400, {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "parse error"}})
+                batch = msg if isinstance(msg, list) else [msg]
+                out = [r for r in (server._handle(m) for m in batch if isinstance(m, dict)) if r is not None]
+                if not out:
+                    return self._send(202)
+                self._send(200, out if isinstance(msg, list) else out[0])
+
+            def do_GET(self):  # no server-initiated stream
+                self._send(405)
+
+            def do_DELETE(self):
+                self._send(200)
+
+        self._httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self._thread = threading.Thread(target=self._httpd.serve_forever, daemon=True)
+
+    @property
+    def url(self) -> str:
+        return f"http://127.0.0.1:{self._httpd.server_address[1]}/mcp"
+
+    def __enter__(self):
+        self._thread.start()
+        return self
+
+    def __exit__(self, *exc):
+        self._httpd.shutdown()
+        self._httpd.server_close()
+
+    def _handle(self, m: dict) -> dict | None:
+        if "id" not in m:  # a notification
+            return None
+        method, params = m.get("method"), m.get("params") or {}
+        ok = lambda result: {"jsonrpc": "2.0", "id": m["id"], "result": result}  # noqa: E731
+        if method == "initialize":
+            return ok({"protocolVersion": params.get("protocolVersion", "2025-06-18"),
+                       "capabilities": {"tools": {}}, "serverInfo": {"name": "bench", "version": "1"}})
+        if method == "ping":
+            return ok({})
+        if method == "tools/list":
+            return ok({"tools": [{"name": t.name, "description": t.description, "inputSchema": t.input_schema}
+                                 for t in self.tools.values()]})
+        if method == "tools/call":
+            name, inp = params.get("name", ""), params.get("arguments") or {}
+            tool = self.tools.get(name)
+            with self._lock:
+                if tool is None:
+                    out, is_err = f"unknown tool `{name}`", True
+                else:
+                    try:
+                        out, is_err = tool.run(inp)
+                    except Exception as e:  # a tool bug must not end the run silently
+                        out, is_err = f"tool error: {type(e).__name__}: {e}", True
+                self.calls.append({"name": name, "input": inp, "is_error": is_err, "output_chars": len(out)})
+            return ok({"content": [{"type": "text", "text": out or "(no output)"}], "isError": is_err})
+        return {"jsonrpc": "2.0", "id": m["id"], "error": {"code": -32601, "message": f"method not found: {method}"}}
+
+
+# API statuses no retry fixes: bad request, not signed in, no access, unknown model.
+# 429 is included: after Claude Code's own retries it means the plan's usage limit.
+_FATAL_STATUSES = {400, 401, 403, 404, 429}
+
+
+class ClaudeCodeModel:
+    """`Model`'s interface, run through Claude Code's headless mode.
+
+    Each request is one `claude -p` process with Claude Code's built-in tools,
+    settings, skills and MCP servers switched off and the benchmark's system
+    prompt in place of Claude Code's. Agent tools are served to it over MCP
+    from this process (`_ToolServer`), so the model sees them as
+    `mcp__bench__<name>`; calls are recorded under their own names.
+
+    Claude Code still adds about 1,100 tokens of fixed context to every
+    request; it is the same for every task, language and condition."""
+
+    via = "claude-code"
+
+    def __init__(self, model: str = DEFAULT_MODEL, effort: str | None = DEFAULT_EFFORT,
+                 exe: list[str] | None = None, timeout: float = 1800.0):
+        self.model = model
+        self.effort = effort
+        self.timeout = timeout
+        if exe is None:
+            path = shutil.which("claude")
+            if path is None:
+                raise FatalAPIError("the `claude` command (Claude Code) is not on PATH")
+            exe = [path]
+        self.exe = exe
+
+    def _argv(self, system_file: str, mcp_config: str | None) -> list[str]:
+        a = [*self.exe, "-p", "--model", self.model, "--output-format", "stream-json", "--verbose",
+             "--no-session-persistence", "--setting-sources", "", "--disable-slash-commands",
+             "--strict-mcp-config", "--tools", "", "--system-prompt-file", system_file]
+        if self.effort:
+            a += ["--effort", self.effort]
+        if mcp_config:
+            a += ["--mcp-config", mcp_config, "--allowedTools", "mcp__bench"]
+        return a
+
+    def _run(self, system: str, user: str, tools: list[Tool] | None, max_turns: int | None,
+             max_total_tokens: int | None) -> tuple[dict, _ToolServer | None]:
+        """One `claude -p` run. Watches its event stream and stops it at the
+        turn cap or token budget, checked where the API loop checks them:
+        after tool results, before the next request."""
+        st: dict[str, Any] = {"ids": [], "usage": {}, "texts": {}, "transcript": [], "result": None, "killed": None}
+        server = _ToolServer(tools) if tools else None
+        with tempfile.TemporaryDirectory(prefix="cc-") as d, (server or _Null()):
+            sys_file = os.path.join(d, "system.md")
+            with open(sys_file, "w") as f:
+                f.write(system)
+            cfg = None
+            if server:
+                cfg = os.path.join(d, "mcp.json")
+                with open(cfg, "w") as f:
+                    json.dump({"mcpServers": {"bench": {"type": "http", "url": server.url}}}, f)
+            p = subprocess.Popen(self._argv(sys_file, cfg), cwd=d, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                 stderr=subprocess.PIPE, text=True)
+            err: list[str] = []
+            threading.Thread(target=lambda: err.append(p.stderr.read()), daemon=True).start()
+
+            def stop(reason: str):
+                if st["killed"] is None:
+                    st["killed"] = reason
+                p.kill()
+
+            timer = threading.Timer(self.timeout, stop, args=("timeout",))
+            timer.start()
+            try:
+                p.stdin.write(user)
+                p.stdin.close()
+                for line in p.stdout:
+                    if st["killed"]:  # ignore output already buffered when the run was stopped
+                        break
+                    try:
+                        ev = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    kind = ev.get("type")
+                    if kind == "assistant":
+                        msg = ev.get("message") or {}
+                        mid = msg.get("id") or f"m{len(st['ids'])}"
+                        if mid not in st["usage"]:
+                            st["ids"].append(mid)
+                        st["usage"][mid] = msg.get("usage") or {}
+                        st["texts"][mid] = st["texts"].get(mid, "") + "".join(
+                            b.get("text", "") for b in msg.get("content", []) if b.get("type") == "text")
+                        st["transcript"].append({"role": "assistant", "content": msg.get("content", [])})
+                    elif kind == "user":
+                        st["transcript"].append({"role": "user", "content": (ev.get("message") or {}).get("content", [])})
+                        if max_turns is not None and len(st["ids"]) >= max_turns:
+                            stop("max_turns")
+                        elif max_total_tokens is not None and _sum_usage(st["usage"].values()).total_tokens >= max_total_tokens:
+                            stop("budget")
+                    elif kind == "result":
+                        st["result"] = ev
+                p.wait()
+            finally:
+                timer.cancel()
+                if p.poll() is None:
+                    p.kill()
+                    p.wait()
+            st["stderr"] = "".join(err)[-2000:]
+        return st, server
+
+    def _usage(self, st: dict) -> Usage:
+        u = _sum_usage(st["usage"].values())
+        r = st["result"]
+        if r and not st["killed"] and r.get("usage"):  # the run's own total, when it finished
+            requests = u.requests
+            u = Usage()
+            u.add_response(SimpleNamespace(**r["usage"]))
+            u.requests = max(requests, 1)
+        return u
+
+    @staticmethod
+    def _error(st: dict) -> str | None:
+        """None if the run finished cleanly; else an error message. Raises
+        FatalAPIError for errors that would fail every remaining task too."""
+        r = st["result"]
+        if st["killed"] in ("max_turns", "budget"):
+            return None
+        if st["killed"] == "timeout":
+            return "timeout"
+        if r is None:
+            text = st.get("stderr", "").strip()
+            if any(s in text.lower() for s in ("not logged in", "/login", "invalid api key", "authentication")):
+                raise FatalAPIError(f"Claude Code is not signed in: {text[-300:]}")
+            return f"claude exited without a result: {text[-300:]}"
+        if r.get("is_error"):
+            status = r.get("api_error_status")
+            msg = f"{status or r.get('subtype')}: {r.get('result') or r.get('errors')}"
+            if status in _FATAL_STATUSES or "usage limit" in str(r.get("result", "")).lower():
+                raise FatalAPIError(msg)
+            return msg
+        return None
+
+    def complete(self, system: str, user: str) -> tuple[str, Usage, str]:
+        st, _ = self._run(system, user, None, None, None)
+        err = self._error(st)
+        if err:
+            raise RuntimeError(err)
+        r = st["result"] or {}
+        return r.get("result") or "", self._usage(st), r.get("stop_reason") or "end_turn"
+
+    def run_agent(self, system: str, user: str, tools: list[Tool], max_turns: int = 40,
+                  max_total_tokens: int | None = None, keep_transcript: bool = True) -> AgentResult:
+        t0 = time.time()
+        st, server = self._run(system, user, tools, max_turns, max_total_tokens)
+        res = AgentResult(final_text="", stop="end_turn", turns=len(st["ids"]),
+                          tool_calls=server.calls if server else [], usage=self._usage(st))
+        err = self._error(st)
+        r = st["result"] or {}
+        if st["killed"] in ("max_turns", "budget"):
+            res.stop = st["killed"]
+        elif err:
+            res.stop, res.error = "error", err
+        elif r.get("stop_reason") in ("refusal", "max_tokens"):
+            res.stop = r["stop_reason"]
+        res.final_text = r.get("result") or (st["texts"].get(st["ids"][-1], "") if st["ids"] else "")
+        res.seconds = time.time() - t0
+        if keep_transcript:
+            res.transcript = [{"role": "user", "content": user}, *st["transcript"]]
+        return res
+
+
+class _Null:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        pass
+
+
+def _sum_usage(usages) -> Usage:
+    u = Usage()
+    for x in usages:
+        u.add_response(SimpleNamespace(**x))
+    return u
+
+
+def make_model(model: str = DEFAULT_MODEL, effort: str | None = DEFAULT_EFFORT, via: str = "auto"):
+    """`via`: "api" (Anthropic SDK and an API key), "claude-code" (`claude -p`,
+    e.g. on a Claude subscription) or "auto" (the API when a key is set, else
+    Claude Code when it is installed)."""
+    if via == "auto":
+        has_key = os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")
+        via = "api" if has_key or not shutil.which("claude") else "claude-code"
+    if via == "claude-code":
+        return ClaudeCodeModel(model, effort)
+    if via == "api":
+        return Model(model, effort)
+    raise ValueError(f"unknown backend {via!r}: use api, claude-code or auto")
+
+
+# A stand-in for `claude -p` used by the self-test: it connects to the MCP
+# server from --mcp-config like Claude Code does, calls one tool, and prints
+# the stream-json events Claude Code prints.
+_FAKE_CLAUDE = r'''
+import json, sys, urllib.request
+a = sys.argv
+cfg = a[a.index("--mcp-config") + 1] if "--mcp-config" in a else None
+prompt = sys.stdin.read()
+def ev(**k): print(json.dumps(k), flush=True)
+u = {"input_tokens": 10, "output_tokens": 5, "cache_read_input_tokens": 100, "cache_creation_input_tokens": 0}
+ev(type="system", subtype="init", tools=[])
+if cfg:
+    url = json.load(open(cfg))["mcpServers"]["bench"]["url"]
+    def rpc(i, method, params=None):
+        body = {"jsonrpc": "2.0", "method": method, "params": params or {}}
+        if i is not None: body["id"] = i
+        req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
+        with urllib.request.urlopen(req) as r:
+            data = r.read()
+            return json.loads(data) if data else None
+    assert rpc(1, "initialize", {"protocolVersion": "2025-06-18"})["result"]["capabilities"] == {"tools": {}}
+    assert rpc(None, "notifications/initialized") is None
+    names = [t["name"] for t in rpc(2, "tools/list")["result"]["tools"]]
+    for turn in range(3):
+        ev(type="assistant", message={"id": f"msg{turn}", "content": [{"type": "tool_use", "id": f"t{turn}", "name": "mcp__bench__" + names[0], "input": {"text": prompt}}], "usage": u})
+        out = rpc(3 + turn, "tools/call", {"name": names[0], "arguments": {"text": prompt}})["result"]
+        ev(type="user", message={"content": [{"type": "tool_result", "tool_use_id": f"t{turn}", "content": out["content"]}]})
+ev(type="assistant", message={"id": "final", "content": [{"type": "text", "text": "done:" + prompt}], "usage": u})
+if "--model" in a and a[a.index("--model") + 1] == "bad":
+    ev(type="result", subtype="success", is_error=True, api_error_status=404, result="no such model")
+    sys.exit(1)
+ev(type="result", subtype="success", is_error=False, result="done:" + prompt, stop_reason="end_turn", num_turns=4,
+   usage={"input_tokens": 40, "output_tokens": 20, "cache_read_input_tokens": 400, "cache_creation_input_tokens": 0})
+'''
+
+
+# ---------------------------------------------------------------------------
 # Offline backend for self-tests.
 
 class ScriptedBackend:
@@ -301,7 +640,40 @@ def _self_test() -> None:
             pass
     except ImportError:
         pass
+    _self_test_claude_code(echo, calls)
     print("llm.py self-test ok")
+
+
+def _self_test_claude_code(echo: Tool, calls: list) -> None:
+    with tempfile.TemporaryDirectory() as d:
+        fake = os.path.join(d, "fake_claude.py")
+        with open(fake, "w") as f:
+            f.write(_FAKE_CLAUDE)
+        exe = [sys.executable, "-I", fake]
+        cc = ClaudeCodeModel("claude-haiku-5-5", "medium", exe=exe)
+        argv = cc._argv("sys.md", "mcp.json")
+        assert argv[argv.index("--tools") + 1] == "" and argv[argv.index("--effort") + 1] == "medium"
+        assert "--strict-mcp-config" in argv and argv[argv.index("--allowedTools") + 1] == "mcp__bench"
+
+        text, u, stop = cc.complete("sys", "hello")
+        assert (text, stop, u.input_tokens, u.cache_read_tokens) == ("done:hello", "end_turn", 40, 400), (text, stop, u)
+
+        calls.clear()
+        r = cc.run_agent("sys", "hi", [echo])
+        assert r.stop == "end_turn" and r.final_text == "done:hi" and r.turns == 4, r
+        assert calls == [{"text": "hi"}] * 3 and [c["name"] for c in r.tool_calls] == ["echo"] * 3
+        assert r.usage.input_tokens == 40 and r.usage.requests == 4
+
+        r = cc.run_agent("sys", "hi", [echo], max_turns=2)
+        assert r.stop == "max_turns" and r.turns == 2 and r.usage.input_tokens == 20, r
+        r = cc.run_agent("sys", "hi", [echo], max_total_tokens=100)
+        assert r.stop == "budget" and r.turns == 1, r
+
+        try:
+            ClaudeCodeModel("bad", None, exe=exe).complete("s", "u")
+            raise AssertionError("expected FatalAPIError")
+        except FatalAPIError as e:
+            assert "404" in str(e)
 
 
 if __name__ == "__main__":

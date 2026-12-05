@@ -29,7 +29,7 @@ REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "bench" / "lib"))
 sys.path.insert(0, str(HERE))
 import agl  # noqa: E402
-from llm import DEFAULT_EFFORT, DEFAULT_MODEL, FatalAPIError, Model, ScriptedBackend, Usage  # noqa: E402
+from llm import DEFAULT_EFFORT, DEFAULT_MODEL, FatalAPIError, Model, ScriptedBackend, Usage, make_model  # noqa: E402
 
 PROBLEMS = HERE / "problems"
 REFERENCE = HERE / "reference"
@@ -254,7 +254,8 @@ def render_md(s: dict, recs: list[dict]) -> str:
              f"- pass@1: **{pct(s['pass_at_1'])}**; pass after compiler feedback: **{pct(s['pass_after_feedback'])}**",
              f"- first-attempt compile rate: {pct(s['first_attempt_compile_rate'])}; mean attempts: {s['mean_attempts']:.2f}",
              f"- tokens: {s['total_tokens']} total, " + (f"{s['tokens_per_solved']:.0f} per solved problem" if s["tokens_per_solved"] else "no solved problems"),
-             f"- cost: {s['cost_usd']} USD; wall time {s['seconds']}s; API errors {s['errors']}", ""]
+             f"- cost: {s['cost_usd']} USD" + (" at API list prices (run through Claude Code, billed to its sign-in)" if s.get("via") == "claude-code" else "")
+             + f"; wall time {s['seconds']}s; API errors {s['errors']}", ""]
     if s["top_diagnostic_codes"]:
         lines += ["## Top diagnostic codes (all attempts)", "", "| code | count |", "|---|---|"]
         lines += [f"| {c} | {k} |" for c, k in s["top_diagnostic_codes"]]
@@ -291,6 +292,7 @@ def run_all(probs: list[dict], args, model: Model | None, out_dir: Path) -> tupl
     with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as ex:
         recs = [r for r in ex.map(work, probs) if r is not None]
     meta = {"lang": args.lang, "model": "reference" if args.reference else model.model, "effort": None if args.reference else model.effort,
+            "via": None if args.reference else model.via,
             "max_attempts": 1 if args.reference else args.attempts, "agl_flags": args.agl_flags or "",
             "timestamp": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")}
     path = write_results(recs, meta, out_dir) if recs else None
@@ -361,6 +363,8 @@ def main() -> None:
     ap.add_argument("--lang", choices=["agl", "python"], default="agl")
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--effort", default=DEFAULT_EFFORT)
+    ap.add_argument("--via", choices=["auto", "api", "claude-code"], default="auto",
+                    help="api: Claude API key; claude-code: `claude -p` (e.g. a Claude subscription); auto: the API if a key is set")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--ids", nargs="*", help="problem numbers or HumanEval_<n> (space or comma separated)")
     ap.add_argument("--attempts", type=int, default=3, help="max attempts: 1 + compile-feedback retries")
@@ -380,7 +384,7 @@ def main() -> None:
     probs = load_problems(ids or None, args.limit)
     if not probs:
         sys.exit("no problems selected")
-    model = None if args.reference else Model(args.model, args.effort)
+    model = None if args.reference else make_model(args.model, args.effort, args.via)
     if args.reference:
         sys.path.insert(0, str(HERE))
     try:
