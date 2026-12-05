@@ -254,6 +254,16 @@ The catalog is `src/std_lib.rs`, where signatures are written in AGL. Run
 `agl sig std.NAME` to print a module with documentation. Every collection function
 returns a new value.
 
+Text and number helpers beyond the basics:
+- `str.char_code(c: Str) -> Int` and `str.from_char_code(code: Int) -> Str` convert between
+  a character and its Unicode code point (both panic with R0107 on bad input).
+- `str.is_digit`, `str.is_alpha`, `str.is_upper`, `str.is_lower` test a whole string:
+  digits are ASCII `0-9`; `is_upper`/`is_lower` need at least one letter and no letter of
+  the opposite case; all are false for the empty string.
+- `int.div_floor(a, by: b)` and `int.mod_floor(a, by: b)` round toward negative infinity
+  (Python `//` and `%`), unlike the operators `/` and `%`, which truncate toward zero. A zero
+  divisor panics (R0102).
+
 ## 14. Tooling contract
 
 | Command | Purpose |

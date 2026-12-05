@@ -1,0 +1,39 @@
+test "case 1" {
+  assert x_or_y(7, x: 34, y: 12) == 34
+}
+
+test "case 2" {
+  assert x_or_y(15, x: 8, y: 5) == 5
+}
+
+test "case 3" {
+  assert x_or_y(3, x: 33, y: 5212) == 33
+}
+
+test "case 4" {
+  assert x_or_y(1259, x: 3, y: 52) == 3
+}
+
+test "case 5" {
+  assert x_or_y(7919, x: -1, y: 12) == -1
+}
+
+test "case 6" {
+  assert x_or_y(3609, x: 1245, y: 583) == 583
+}
+
+test "case 7" {
+  assert x_or_y(91, x: 56, y: 129) == 129
+}
+
+test "case 8" {
+  assert x_or_y(6, x: 34, y: 1234) == 1234
+}
+
+test "case 9" {
+  assert x_or_y(1, x: 2, y: 0) == 0
+}
+
+test "case 10" {
+  assert x_or_y(2, x: 2, y: 0) == 2
+}

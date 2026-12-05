@@ -1,0 +1,27 @@
+test "case 1" {
+  assert remove_vowels("") == ""
+}
+
+test "case 2" {
+  assert remove_vowels("abcdef\nghijklm") == "bcdf\nghjklm"
+}
+
+test "case 3" {
+  assert remove_vowels("fedcba") == "fdcb"
+}
+
+test "case 4" {
+  assert remove_vowels("eeeee") == ""
+}
+
+test "case 5" {
+  assert remove_vowels("acBAA") == "cB"
+}
+
+test "case 6" {
+  assert remove_vowels("EcBOO") == "cB"
+}
+
+test "case 7" {
+  assert remove_vowels("ybcd") == "ybcd"
+}

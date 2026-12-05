@@ -1,0 +1,43 @@
+test "case 1" {
+  assert maximum([-3, -4, 5], k: 3) == [-4, -3, 5]
+}
+
+test "case 2" {
+  assert maximum([4, -4, 4], k: 2) == [4, 4]
+}
+
+test "case 3" {
+  assert maximum([-3, 2, 1, 2, -1, -2, 1], k: 1) == [2]
+}
+
+test "case 4" {
+  assert maximum([123, -123, 20, 0, 1, 2, -3], k: 3) == [2, 20, 123]
+}
+
+test "case 5" {
+  assert maximum([-123, 20, 0, 1, 2, -3], k: 4) == [0, 1, 2, 20]
+}
+
+test "case 6" {
+  assert maximum([5, 15, 0, 3, -13, -8, 0], k: 7) == [-13, -8, 0, 0, 3, 5, 15]
+}
+
+test "case 7" {
+  assert maximum([-1, 0, 2, 5, 3, -10], k: 2) == [3, 5]
+}
+
+test "case 8" {
+  assert maximum([1, 0, 5, -7], k: 1) == [5]
+}
+
+test "case 9" {
+  assert maximum([4, -4], k: 2) == [-4, 4]
+}
+
+test "case 10" {
+  assert maximum([-10, 10], k: 2) == [-10, 10]
+}
+
+test "case 11" {
+  assert maximum([1, 2, 3, -23, 243, -400, 0], k: 0) == []
+}

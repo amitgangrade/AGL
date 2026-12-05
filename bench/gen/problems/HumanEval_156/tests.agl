@@ -1,0 +1,55 @@
+test "case 1" {
+  assert int_to_mini_roman(19) == "xix"
+}
+
+test "case 2" {
+  assert int_to_mini_roman(152) == "clii"
+}
+
+test "case 3" {
+  assert int_to_mini_roman(251) == "ccli"
+}
+
+test "case 4" {
+  assert int_to_mini_roman(426) == "cdxxvi"
+}
+
+test "case 5" {
+  assert int_to_mini_roman(500) == "d"
+}
+
+test "case 6" {
+  assert int_to_mini_roman(1) == "i"
+}
+
+test "case 7" {
+  assert int_to_mini_roman(4) == "iv"
+}
+
+test "case 8" {
+  assert int_to_mini_roman(43) == "xliii"
+}
+
+test "case 9" {
+  assert int_to_mini_roman(90) == "xc"
+}
+
+test "case 10" {
+  assert int_to_mini_roman(94) == "xciv"
+}
+
+test "case 11" {
+  assert int_to_mini_roman(532) == "dxxxii"
+}
+
+test "case 12" {
+  assert int_to_mini_roman(900) == "cm"
+}
+
+test "case 13" {
+  assert int_to_mini_roman(994) == "cmxciv"
+}
+
+test "case 14" {
+  assert int_to_mini_roman(1000) == "m"
+}

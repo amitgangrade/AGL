@@ -1,0 +1,1869 @@
+{
+ "summary": {
+  "total": 164,
+  "translated": 150,
+  "skipped": {
+   "tuple": 8,
+   "helper_fn": 4,
+   "any": 1,
+   "uninferable_type": 1
+  },
+  "asserts_in_translated_problems": 1098,
+  "asserts_translated": 1019
+ },
+ "problems": [
+  {
+   "id": "HumanEval_0",
+   "task_id": "HumanEval/0",
+   "entry_point": "has_close_elements",
+   "n_asserts": 7,
+   "n_tests": 7,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn has_close_elements(numbers: List[Float], threshold: Float) -> Bool",
+   "types": "hinted"
+  },
+  {
+   "id": "HumanEval_1",
+   "task_id": "HumanEval/1",
+   "entry_point": "separate_paren_groups",
+   "n_asserts": 4,
+   "n_tests": 4,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn separate_paren_groups(paren_string: Str) -> List[Str]",
+   "types": "hinted"
+  },
+  {
+   "id": "HumanEval_2",
+   "task_id": "HumanEval/2",
+   "entry_point": "truncate_number",
+   "n_asserts": 3,
+   "n_tests": 3,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn truncate_number(number: Float) -> Float",
+   "types": "hinted"
+  },
+  {
+   "id": "HumanEval_3",
+   "task_id": "HumanEval/3",
+   "entry_point": "below_zero",
+   "n_asserts": 6,
+   "n_tests": 6,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn below_zero(operations: List[Int]) -> Bool",
+   "types": "hinted"
+  },
+  {
+   "id": "HumanEval_4",
+   "task_id": "HumanEval/4",
+   "entry_point": "mean_absolute_deviation",
+   "n_asserts": 3,
+   "n_tests": 1,
+   "dropped": {
+    "non_literal": 2
+   },
+   "status": "translated",
+   "signature": "fn mean_absolute_deviation(numbers: List[Float]) -> Float",
+   "types": "hinted"
+  },
+  {
+   "id": "HumanEval_5",
+   "task_id": "HumanEval/5",
+   "entry_point": "intersperse",
+   "n_asserts": 3,
+   "n_tests": 3,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn intersperse(numbers: List[Int], delimeter: Int) -> List[Int]",
+   "types": "hinted"
+  },
+  {
+   "id": "HumanEval_6",
+   "task_id": "HumanEval/6",
+   "entry_point": "parse_nested_parens",
+   "n_asserts": 3,
+   "n_tests": 3,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn parse_nested_parens(paren_string: Str) -> List[Int]",
+   "types": "hinted"
+  },
+  {
+   "id": "HumanEval_7",
+   "task_id": "HumanEval/7",
+   "entry_point": "filter_by_substring",
+   "n_asserts": 4,
+   "n_tests": 4,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn filter_by_substring(strings: List[Str], substring: Str) -> List[Str]",
+   "types": "hinted"
+  },
+  {
+   "id": "HumanEval_8",
+   "task_id": "HumanEval/8",
+   "entry_point": "sum_product",
+   "status": "skipped",
+   "reason": "tuple",
+   "detail": ""
+  },
+  {
+   "id": "HumanEval_9",
+   "task_id": "HumanEval/9",
+   "entry_point": "rolling_max",
+   "n_asserts": 4,
+   "n_tests": 4,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn rolling_max(numbers: List[Int]) -> List[Int]",
+   "types": "hinted"
+  },
+  {
+   "id": "HumanEval_10",
+   "task_id": "HumanEval/10",
+   "entry_point": "make_palindrome",
+   "status": "skipped",
+   "reason": "helper_fn",
+   "detail": "is_palindrome,make_palindrome"
+  },
+  {
+   "id": "HumanEval_11",
+   "task_id": "HumanEval/11",
+   "entry_point": "string_xor",
+   "n_asserts": 3,
+   "n_tests": 3,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn string_xor(a: Str, b: Str) -> Str",
+   "types": "hinted"
+  },
+  {
+   "id": "HumanEval_12",
+   "task_id": "HumanEval/12",
+   "entry_point": "longest",
+   "n_asserts": 3,
+   "n_tests": 3,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn longest(strings: List[Str]) -> Option[Str]",
+   "types": "hinted"
+  },
+  {
+   "id": "HumanEval_13",
+   "task_id": "HumanEval/13",
+   "entry_point": "greatest_common_divisor",
+   "n_asserts": 4,
+   "n_tests": 4,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn greatest_common_divisor(a: Int, b: Int) -> Int",
+   "types": "hinted"
+  },
+  {
+   "id": "HumanEval_14",
+   "task_id": "HumanEval/14",
+   "entry_point": "all_prefixes",
+   "n_asserts": 3,
+   "n_tests": 3,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn all_prefixes(string: Str) -> List[Str]",
+   "types": "hinted"
+  },
+  {
+   "id": "HumanEval_15",
+   "task_id": "HumanEval/15",
+   "entry_point": "string_sequence",
+   "n_asserts": 3,
+   "n_tests": 3,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn string_sequence(n: Int) -> Str",
+   "types": "hinted"
+  },
+  {
+   "id": "HumanEval_16",
+   "task_id": "HumanEval/16",
+   "entry_point": "count_distinct_characters",
+   "n_asserts": 5,
+   "n_tests": 4,
+   "dropped": {
+    "non_literal": 1
+   },
+   "status": "translated",
+   "signature": "fn count_distinct_characters(string: Str) -> Int",
+   "types": "hinted"
+  },
+  {
+   "id": "HumanEval_17",
+   "task_id": "HumanEval/17",
+   "entry_point": "parse_music",
+   "n_asserts": 5,
+   "n_tests": 5,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn parse_music(music_string: Str) -> List[Int]",
+   "types": "hinted"
+  },
+  {
+   "id": "HumanEval_18",
+   "task_id": "HumanEval/18",
+   "entry_point": "how_many_times",
+   "n_asserts": 4,
+   "n_tests": 4,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn how_many_times(string: Str, substring: Str) -> Int",
+   "types": "hinted"
+  },
+  {
+   "id": "HumanEval_19",
+   "task_id": "HumanEval/19",
+   "entry_point": "sort_numbers",
+   "n_asserts": 5,
+   "n_tests": 5,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn sort_numbers(numbers: Str) -> Str",
+   "types": "hinted"
+  },
+  {
+   "id": "HumanEval_20",
+   "task_id": "HumanEval/20",
+   "entry_point": "find_closest_elements",
+   "status": "skipped",
+   "reason": "tuple",
+   "detail": ""
+  },
+  {
+   "id": "HumanEval_21",
+   "task_id": "HumanEval/21",
+   "entry_point": "rescale_to_unit",
+   "n_asserts": 5,
+   "n_tests": 5,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn rescale_to_unit(numbers: List[Float]) -> List[Float]",
+   "types": "hinted"
+  },
+  {
+   "id": "HumanEval_22",
+   "task_id": "HumanEval/22",
+   "entry_point": "filter_integers",
+   "status": "skipped",
+   "reason": "any",
+   "detail": ""
+  },
+  {
+   "id": "HumanEval_23",
+   "task_id": "HumanEval/23",
+   "entry_point": "strlen",
+   "n_asserts": 3,
+   "n_tests": 3,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn strlen(string: Str) -> Int",
+   "types": "hinted"
+  },
+  {
+   "id": "HumanEval_24",
+   "task_id": "HumanEval/24",
+   "entry_point": "largest_divisor",
+   "n_asserts": 5,
+   "n_tests": 5,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn largest_divisor(n: Int) -> Int",
+   "types": "hinted"
+  },
+  {
+   "id": "HumanEval_25",
+   "task_id": "HumanEval/25",
+   "entry_point": "factorize",
+   "n_asserts": 8,
+   "n_tests": 3,
+   "dropped": {
+    "non_literal": 5
+   },
+   "status": "translated",
+   "signature": "fn factorize(n: Int) -> List[Int]",
+   "types": "hinted"
+  },
+  {
+   "id": "HumanEval_26",
+   "task_id": "HumanEval/26",
+   "entry_point": "remove_duplicates",
+   "n_asserts": 3,
+   "n_tests": 3,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn remove_duplicates(numbers: List[Int]) -> List[Int]",
+   "types": "hinted"
+  },
+  {
+   "id": "HumanEval_27",
+   "task_id": "HumanEval/27",
+   "entry_point": "flip_case",
+   "n_asserts": 3,
+   "n_tests": 3,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn flip_case(string: Str) -> Str",
+   "types": "hinted"
+  },
+  {
+   "id": "HumanEval_28",
+   "task_id": "HumanEval/28",
+   "entry_point": "concatenate",
+   "n_asserts": 3,
+   "n_tests": 3,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn concatenate(strings: List[Str]) -> Str",
+   "types": "hinted"
+  },
+  {
+   "id": "HumanEval_29",
+   "task_id": "HumanEval/29",
+   "entry_point": "filter_by_prefix",
+   "n_asserts": 2,
+   "n_tests": 2,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn filter_by_prefix(strings: List[Str], prefix: Str) -> List[Str]",
+   "types": "hinted"
+  },
+  {
+   "id": "HumanEval_30",
+   "task_id": "HumanEval/30",
+   "entry_point": "get_positive",
+   "n_asserts": 4,
+   "n_tests": 4,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn get_positive(l: List[Int]) -> List[Int]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_31",
+   "task_id": "HumanEval/31",
+   "entry_point": "is_prime",
+   "n_asserts": 13,
+   "n_tests": 10,
+   "dropped": {
+    "non_literal": 3
+   },
+   "status": "translated",
+   "signature": "fn is_prime(n: Int) -> Bool",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_32",
+   "task_id": "HumanEval/32",
+   "entry_point": "find_zero",
+   "status": "skipped",
+   "reason": "helper_fn",
+   "detail": "poly,find_zero"
+  },
+  {
+   "id": "HumanEval_33",
+   "task_id": "HumanEval/33",
+   "entry_point": "sort_third",
+   "n_asserts": 7,
+   "n_tests": 4,
+   "dropped": {
+    "non_literal": 3
+   },
+   "status": "translated",
+   "signature": "fn sort_third(l: List[Int]) -> List[Int]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_34",
+   "task_id": "HumanEval/34",
+   "entry_point": "unique",
+   "n_asserts": 1,
+   "n_tests": 1,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn unique(l: List[Int]) -> List[Int]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_35",
+   "task_id": "HumanEval/35",
+   "entry_point": "max_element",
+   "n_asserts": 2,
+   "n_tests": 2,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn max_element(l: List[Int]) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_36",
+   "task_id": "HumanEval/36",
+   "entry_point": "fizz_buzz",
+   "n_asserts": 8,
+   "n_tests": 8,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn fizz_buzz(n: Int) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_37",
+   "task_id": "HumanEval/37",
+   "entry_point": "sort_even",
+   "n_asserts": 3,
+   "n_tests": 3,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn sort_even(l: List[Int]) -> List[Int]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_38",
+   "task_id": "HumanEval/38",
+   "entry_point": "decode_cyclic",
+   "status": "skipped",
+   "reason": "helper_fn",
+   "detail": "encode_cyclic,decode_cyclic"
+  },
+  {
+   "id": "HumanEval_39",
+   "task_id": "HumanEval/39",
+   "entry_point": "prime_fib",
+   "n_asserts": 10,
+   "n_tests": 10,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn prime_fib(n: Int) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_40",
+   "task_id": "HumanEval/40",
+   "entry_point": "triples_sum_to_zero",
+   "n_asserts": 9,
+   "n_tests": 9,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn triples_sum_to_zero(l: List[Int]) -> Bool",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_41",
+   "task_id": "HumanEval/41",
+   "entry_point": "car_race_collision",
+   "n_asserts": 5,
+   "n_tests": 5,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn car_race_collision(n: Int) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_42",
+   "task_id": "HumanEval/42",
+   "entry_point": "incr_list",
+   "n_asserts": 3,
+   "n_tests": 3,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn incr_list(l: List[Int]) -> List[Int]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_43",
+   "task_id": "HumanEval/43",
+   "entry_point": "pairs_sum_to_zero",
+   "n_asserts": 9,
+   "n_tests": 9,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn pairs_sum_to_zero(l: List[Int]) -> Bool",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_44",
+   "task_id": "HumanEval/44",
+   "entry_point": "change_base",
+   "n_asserts": 6,
+   "n_tests": 6,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn change_base(x: Int, base: Int) -> Str",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_45",
+   "task_id": "HumanEval/45",
+   "entry_point": "triangle_area",
+   "n_asserts": 3,
+   "n_tests": 3,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn triangle_area(a: Int, h: Int) -> Float",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_46",
+   "task_id": "HumanEval/46",
+   "entry_point": "fib4",
+   "n_asserts": 4,
+   "n_tests": 4,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn fib4(n: Int) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_47",
+   "task_id": "HumanEval/47",
+   "entry_point": "median",
+   "n_asserts": 5,
+   "n_tests": 5,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn median(l: List[Int]) -> Float",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_48",
+   "task_id": "HumanEval/48",
+   "entry_point": "is_palindrome",
+   "n_asserts": 7,
+   "n_tests": 7,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn is_palindrome(text: Str) -> Bool",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_49",
+   "task_id": "HumanEval/49",
+   "entry_point": "modp",
+   "n_asserts": 7,
+   "n_tests": 7,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn modp(n: Int, p: Int) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_50",
+   "task_id": "HumanEval/50",
+   "entry_point": "decode_shift",
+   "status": "skipped",
+   "reason": "helper_fn",
+   "detail": "encode_shift,decode_shift"
+  },
+  {
+   "id": "HumanEval_51",
+   "task_id": "HumanEval/51",
+   "entry_point": "remove_vowels",
+   "n_asserts": 7,
+   "n_tests": 7,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn remove_vowels(text: Str) -> Str",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_52",
+   "task_id": "HumanEval/52",
+   "entry_point": "below_threshold",
+   "n_asserts": 6,
+   "n_tests": 6,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn below_threshold(l: List[Int], t: Int) -> Bool",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_53",
+   "task_id": "HumanEval/53",
+   "entry_point": "add",
+   "n_asserts": 5,
+   "n_tests": 5,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn add(x: Int, y: Int) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_54",
+   "task_id": "HumanEval/54",
+   "entry_point": "same_chars",
+   "n_asserts": 7,
+   "n_tests": 7,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn same_chars(s0: Str, s1: Str) -> Bool",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_55",
+   "task_id": "HumanEval/55",
+   "entry_point": "fib",
+   "n_asserts": 5,
+   "n_tests": 5,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn fib(n: Int) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_56",
+   "task_id": "HumanEval/56",
+   "entry_point": "correct_bracketing",
+   "n_asserts": 12,
+   "n_tests": 12,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn correct_bracketing(brackets: Str) -> Bool",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_57",
+   "task_id": "HumanEval/57",
+   "entry_point": "monotonic",
+   "n_asserts": 8,
+   "n_tests": 8,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn monotonic(l: List[Int]) -> Bool",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_58",
+   "task_id": "HumanEval/58",
+   "entry_point": "common",
+   "n_asserts": 4,
+   "n_tests": 4,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn common(l1: List[Int], l2: List[Int]) -> List[Int]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_59",
+   "task_id": "HumanEval/59",
+   "entry_point": "largest_prime_factor",
+   "n_asserts": 5,
+   "n_tests": 5,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn largest_prime_factor(n: Int) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_60",
+   "task_id": "HumanEval/60",
+   "entry_point": "sum_to_n",
+   "n_asserts": 5,
+   "n_tests": 5,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn sum_to_n(n: Int) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_61",
+   "task_id": "HumanEval/61",
+   "entry_point": "correct_bracketing",
+   "n_asserts": 12,
+   "n_tests": 12,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn correct_bracketing(brackets: Str) -> Bool",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_62",
+   "task_id": "HumanEval/62",
+   "entry_point": "derivative",
+   "n_asserts": 5,
+   "n_tests": 5,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn derivative(xs: List[Int]) -> List[Int]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_63",
+   "task_id": "HumanEval/63",
+   "entry_point": "fibfib",
+   "n_asserts": 7,
+   "n_tests": 7,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn fibfib(n: Int) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_64",
+   "task_id": "HumanEval/64",
+   "entry_point": "vowels_count",
+   "n_asserts": 8,
+   "n_tests": 7,
+   "dropped": {
+    "untranslatable": 1
+   },
+   "status": "translated",
+   "signature": "fn vowels_count(s: Str) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_65",
+   "task_id": "HumanEval/65",
+   "entry_point": "circular_shift",
+   "n_asserts": 5,
+   "n_tests": 5,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn circular_shift(x: Int, shift: Int) -> Str",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_66",
+   "task_id": "HumanEval/66",
+   "entry_point": "digitSum",
+   "n_asserts": 10,
+   "n_tests": 8,
+   "dropped": {
+    "untranslatable": 2
+   },
+   "status": "translated",
+   "signature": "fn digit_sum(s: Str) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_67",
+   "task_id": "HumanEval/67",
+   "entry_point": "fruit_distribution",
+   "n_asserts": 7,
+   "n_tests": 7,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn fruit_distribution(s: Str, n: Int) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_68",
+   "task_id": "HumanEval/68",
+   "entry_point": "pluck",
+   "n_asserts": 10,
+   "n_tests": 8,
+   "dropped": {
+    "untranslatable": 2
+   },
+   "status": "translated",
+   "signature": "fn pluck(arr: List[Int]) -> List[Int]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_69",
+   "task_id": "HumanEval/69",
+   "entry_point": "search",
+   "n_asserts": 25,
+   "n_tests": 25,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn search(lst: List[Int]) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_70",
+   "task_id": "HumanEval/70",
+   "entry_point": "strange_sort_list",
+   "n_asserts": 10,
+   "n_tests": 9,
+   "dropped": {
+    "untranslatable": 1
+   },
+   "status": "translated",
+   "signature": "fn strange_sort_list(lst: List[Int]) -> List[Int]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_71",
+   "task_id": "HumanEval/71",
+   "entry_point": "triangle_area",
+   "n_asserts": 9,
+   "n_tests": 9,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn triangle_area(a: Int, b: Int, c: Int) -> Float",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_72",
+   "task_id": "HumanEval/72",
+   "entry_point": "will_it_fly",
+   "n_asserts": 6,
+   "n_tests": 6,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn will_it_fly(q: List[Int], w: Int) -> Bool",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_73",
+   "task_id": "HumanEval/73",
+   "entry_point": "smallest_change",
+   "n_asserts": 8,
+   "n_tests": 8,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn smallest_change(arr: List[Int]) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_74",
+   "task_id": "HumanEval/74",
+   "entry_point": "total_match",
+   "n_asserts": 11,
+   "n_tests": 9,
+   "dropped": {
+    "untranslatable": 2
+   },
+   "status": "translated",
+   "signature": "fn total_match(lst1: List[Str], lst2: List[Str]) -> List[Str]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_75",
+   "task_id": "HumanEval/75",
+   "entry_point": "is_multiply_prime",
+   "n_asserts": 10,
+   "n_tests": 5,
+   "dropped": {
+    "non_literal": 5
+   },
+   "status": "translated",
+   "signature": "fn is_multiply_prime(a: Int) -> Bool",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_76",
+   "task_id": "HumanEval/76",
+   "entry_point": "is_simple_power",
+   "n_asserts": 10,
+   "n_tests": 10,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn is_simple_power(x: Int, n: Int) -> Bool",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_77",
+   "task_id": "HumanEval/77",
+   "entry_point": "iscube",
+   "n_asserts": 8,
+   "n_tests": 8,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn iscube(a: Int) -> Bool",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_78",
+   "task_id": "HumanEval/78",
+   "entry_point": "hex_key",
+   "n_asserts": 7,
+   "n_tests": 6,
+   "dropped": {
+    "inconsistent_types": 1
+   },
+   "status": "translated",
+   "signature": "fn hex_key(num: Str) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_79",
+   "task_id": "HumanEval/79",
+   "entry_point": "decimal_to_binary",
+   "n_asserts": 5,
+   "n_tests": 4,
+   "dropped": {
+    "untranslatable": 1
+   },
+   "status": "translated",
+   "signature": "fn decimal_to_binary(decimal: Int) -> Str",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_80",
+   "task_id": "HumanEval/80",
+   "entry_point": "is_happy",
+   "n_asserts": 8,
+   "n_tests": 8,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn is_happy(s: Str) -> Bool",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_81",
+   "task_id": "HumanEval/81",
+   "entry_point": "numerical_letter_grade",
+   "n_asserts": 7,
+   "n_tests": 6,
+   "dropped": {
+    "untranslatable": 1
+   },
+   "status": "translated",
+   "signature": "fn numerical_letter_grade(grades: List[Float]) -> List[Str]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_82",
+   "task_id": "HumanEval/82",
+   "entry_point": "prime_length",
+   "n_asserts": 16,
+   "n_tests": 16,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn prime_length(string: Str) -> Bool",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_83",
+   "task_id": "HumanEval/83",
+   "entry_point": "starts_one_ends",
+   "n_asserts": 7,
+   "n_tests": 5,
+   "dropped": {
+    "untranslatable": 2
+   },
+   "status": "translated",
+   "signature": "fn starts_one_ends(n: Int) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_84",
+   "task_id": "HumanEval/84",
+   "entry_point": "solve",
+   "n_asserts": 7,
+   "n_tests": 5,
+   "dropped": {
+    "untranslatable": 2
+   },
+   "status": "translated",
+   "signature": "fn solve(n: Int) -> Str",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_85",
+   "task_id": "HumanEval/85",
+   "entry_point": "add",
+   "n_asserts": 4,
+   "n_tests": 4,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn add(lst: List[Int]) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_86",
+   "task_id": "HumanEval/86",
+   "entry_point": "anti_shuffle",
+   "n_asserts": 8,
+   "n_tests": 7,
+   "dropped": {
+    "untranslatable": 1
+   },
+   "status": "translated",
+   "signature": "fn anti_shuffle(s: Str) -> Str",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_87",
+   "task_id": "HumanEval/87",
+   "entry_point": "get_row",
+   "status": "skipped",
+   "reason": "uninferable_type",
+   "detail": ""
+  },
+  {
+   "id": "HumanEval_88",
+   "task_id": "HumanEval/88",
+   "entry_point": "sort_array",
+   "n_asserts": 9,
+   "n_tests": 7,
+   "dropped": {
+    "untranslatable": 2
+   },
+   "status": "translated",
+   "signature": "fn sort_array(array: List[Int]) -> List[Int]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_89",
+   "task_id": "HumanEval/89",
+   "entry_point": "encrypt",
+   "n_asserts": 8,
+   "n_tests": 8,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn encrypt(s: Str) -> Str",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_90",
+   "task_id": "HumanEval/90",
+   "entry_point": "next_smallest",
+   "n_asserts": 8,
+   "n_tests": 6,
+   "dropped": {
+    "non_literal": 1,
+    "untranslatable": 1
+   },
+   "status": "translated",
+   "signature": "fn next_smallest(lst: List[Int]) -> Option[Int]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_91",
+   "task_id": "HumanEval/91",
+   "entry_point": "is_bored",
+   "n_asserts": 7,
+   "n_tests": 6,
+   "dropped": {
+    "untranslatable": 1
+   },
+   "status": "translated",
+   "signature": "fn is_bored(s: Str) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_92",
+   "task_id": "HumanEval/92",
+   "entry_point": "any_int",
+   "n_asserts": 10,
+   "n_tests": 10,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn any_int(x: Float, y: Float, z: Float) -> Bool",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_93",
+   "task_id": "HumanEval/93",
+   "entry_point": "encode",
+   "n_asserts": 5,
+   "n_tests": 5,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn encode(message: Str) -> Str",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_94",
+   "task_id": "HumanEval/94",
+   "entry_point": "skjkasdkd",
+   "n_asserts": 9,
+   "n_tests": 9,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn skjkasdkd(lst: List[Int]) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_95",
+   "task_id": "HumanEval/95",
+   "entry_point": "check_dict_case",
+   "n_asserts": 7,
+   "n_tests": 6,
+   "dropped": {
+    "inconsistent_types": 1
+   },
+   "status": "translated",
+   "signature": "fn check_dict_case(dict: Map[Str, Str]) -> Bool",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_96",
+   "task_id": "HumanEval/96",
+   "entry_point": "count_up_to",
+   "n_asserts": 10,
+   "n_tests": 10,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn count_up_to(n: Int) -> List[Int]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_97",
+   "task_id": "HumanEval/97",
+   "entry_point": "multiply",
+   "n_asserts": 8,
+   "n_tests": 8,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn multiply(a: Int, b: Int) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_98",
+   "task_id": "HumanEval/98",
+   "entry_point": "count_upper",
+   "n_asserts": 8,
+   "n_tests": 7,
+   "dropped": {
+    "untranslatable": 1
+   },
+   "status": "translated",
+   "signature": "fn count_upper(s: Str) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_99",
+   "task_id": "HumanEval/99",
+   "entry_point": "closest_integer",
+   "n_asserts": 5,
+   "n_tests": 5,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn closest_integer(value: Str) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_100",
+   "task_id": "HumanEval/100",
+   "entry_point": "make_a_pile",
+   "n_asserts": 6,
+   "n_tests": 5,
+   "dropped": {
+    "untranslatable": 1
+   },
+   "status": "translated",
+   "signature": "fn make_a_pile(n: Int) -> List[Int]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_101",
+   "task_id": "HumanEval/101",
+   "entry_point": "words_string",
+   "n_asserts": 8,
+   "n_tests": 6,
+   "dropped": {
+    "untranslatable": 2
+   },
+   "status": "translated",
+   "signature": "fn words_string(s: Str) -> List[Str]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_102",
+   "task_id": "HumanEval/102",
+   "entry_point": "choose_num",
+   "n_asserts": 8,
+   "n_tests": 8,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn choose_num(x: Int, y: Int) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_103",
+   "task_id": "HumanEval/103",
+   "entry_point": "rounded_avg",
+   "n_asserts": 12,
+   "n_tests": 10,
+   "dropped": {
+    "inconsistent_types": 2
+   },
+   "status": "translated",
+   "signature": "fn rounded_avg(n: Int, m: Int) -> Str",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_104",
+   "task_id": "HumanEval/104",
+   "entry_point": "unique_digits",
+   "n_asserts": 5,
+   "n_tests": 4,
+   "dropped": {
+    "untranslatable": 1
+   },
+   "status": "translated",
+   "signature": "fn unique_digits(x: List[Int]) -> List[Int]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_105",
+   "task_id": "HumanEval/105",
+   "entry_point": "by_length",
+   "n_asserts": 7,
+   "n_tests": 5,
+   "dropped": {
+    "untranslatable": 2
+   },
+   "status": "translated",
+   "signature": "fn by_length(arr: List[Int]) -> List[Str]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_106",
+   "task_id": "HumanEval/106",
+   "entry_point": "f",
+   "n_asserts": 4,
+   "n_tests": 4,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn f(n: Int) -> List[Int]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_107",
+   "task_id": "HumanEval/107",
+   "entry_point": "even_odd_palindrome",
+   "status": "skipped",
+   "reason": "tuple",
+   "detail": ""
+  },
+  {
+   "id": "HumanEval_108",
+   "task_id": "HumanEval/108",
+   "entry_point": "count_nums",
+   "n_asserts": 9,
+   "n_tests": 7,
+   "dropped": {
+    "non_literal": 1,
+    "untranslatable": 1
+   },
+   "status": "translated",
+   "signature": "fn count_nums(arr: List[Int]) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_109",
+   "task_id": "HumanEval/109",
+   "entry_point": "move_one_ball",
+   "n_asserts": 5,
+   "n_tests": 5,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn move_one_ball(arr: List[Int]) -> Bool",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_110",
+   "task_id": "HumanEval/110",
+   "entry_point": "exchange",
+   "n_asserts": 7,
+   "n_tests": 7,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn exchange(lst1: List[Int], lst2: List[Int]) -> Str",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_111",
+   "task_id": "HumanEval/111",
+   "entry_point": "histogram",
+   "n_asserts": 8,
+   "n_tests": 8,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn histogram(test_value: Str) -> Map[Str, Int]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_112",
+   "task_id": "HumanEval/112",
+   "entry_point": "reverse_delete",
+   "status": "skipped",
+   "reason": "tuple",
+   "detail": ""
+  },
+  {
+   "id": "HumanEval_113",
+   "task_id": "HumanEval/113",
+   "entry_point": "odd_count",
+   "n_asserts": 4,
+   "n_tests": 3,
+   "dropped": {
+    "untranslatable": 1
+   },
+   "status": "translated",
+   "signature": "fn odd_count(lst: List[Str]) -> List[Str]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_114",
+   "task_id": "HumanEval/114",
+   "entry_point": "minSubArraySum",
+   "n_asserts": 12,
+   "n_tests": 12,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn min_sub_array_sum(nums: List[Int]) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_115",
+   "task_id": "HumanEval/115",
+   "entry_point": "max_fill",
+   "n_asserts": 7,
+   "n_tests": 5,
+   "dropped": {
+    "untranslatable": 2
+   },
+   "status": "translated",
+   "signature": "fn max_fill(grid: List[List[Int]], capacity: Int) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_116",
+   "task_id": "HumanEval/116",
+   "entry_point": "sort_array",
+   "n_asserts": 10,
+   "n_tests": 8,
+   "dropped": {
+    "untranslatable": 2
+   },
+   "status": "translated",
+   "signature": "fn sort_array(arr: List[Int]) -> List[Int]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_117",
+   "task_id": "HumanEval/117",
+   "entry_point": "select_words",
+   "n_asserts": 7,
+   "n_tests": 7,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn select_words(s: Str, n: Int) -> List[Str]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_118",
+   "task_id": "HumanEval/118",
+   "entry_point": "get_closest_vowel",
+   "n_asserts": 14,
+   "n_tests": 13,
+   "dropped": {
+    "untranslatable": 1
+   },
+   "status": "translated",
+   "signature": "fn get_closest_vowel(word: Str) -> Str",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_119",
+   "task_id": "HumanEval/119",
+   "entry_point": "match_parens",
+   "n_asserts": 12,
+   "n_tests": 12,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn match_parens(lst: List[Str]) -> Str",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_120",
+   "task_id": "HumanEval/120",
+   "entry_point": "maximum",
+   "n_asserts": 11,
+   "n_tests": 11,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn maximum(arr: List[Int], k: Int) -> List[Int]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_121",
+   "task_id": "HumanEval/121",
+   "entry_point": "solution",
+   "n_asserts": 7,
+   "n_tests": 7,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn solution(lst: List[Int]) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_122",
+   "task_id": "HumanEval/122",
+   "entry_point": "add_elements",
+   "n_asserts": 5,
+   "n_tests": 5,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn add_elements(arr: List[Int], k: Int) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_123",
+   "task_id": "HumanEval/123",
+   "entry_point": "get_odd_collatz",
+   "n_asserts": 4,
+   "n_tests": 4,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn get_odd_collatz(n: Int) -> List[Int]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_124",
+   "task_id": "HumanEval/124",
+   "entry_point": "valid_date",
+   "n_asserts": 16,
+   "n_tests": 16,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn valid_date(date: Str) -> Bool",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_125",
+   "task_id": "HumanEval/125",
+   "entry_point": "split_words",
+   "n_asserts": 8,
+   "n_tests": 4,
+   "dropped": {
+    "inconsistent_types": 4
+   },
+   "status": "translated",
+   "signature": "fn split_words(txt: Str) -> List[Str]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_126",
+   "task_id": "HumanEval/126",
+   "entry_point": "is_sorted",
+   "n_asserts": 13,
+   "n_tests": 13,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn is_sorted(lst: List[Int]) -> Bool",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_127",
+   "task_id": "HumanEval/127",
+   "entry_point": "intersection",
+   "status": "skipped",
+   "reason": "tuple",
+   "detail": ""
+  },
+  {
+   "id": "HumanEval_128",
+   "task_id": "HumanEval/128",
+   "entry_point": "prod_signs",
+   "n_asserts": 10,
+   "n_tests": 8,
+   "dropped": {
+    "untranslatable": 2
+   },
+   "status": "translated",
+   "signature": "fn prod_signs(arr: List[Int]) -> Option[Int]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_129",
+   "task_id": "HumanEval/129",
+   "entry_point": "minPath",
+   "n_asserts": 11,
+   "n_tests": 11,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn min_path(grid: List[List[Int]], k: Int) -> List[Int]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_130",
+   "task_id": "HumanEval/130",
+   "entry_point": "tri",
+   "n_asserts": 10,
+   "n_tests": 10,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn tri(n: Int) -> List[Float]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_131",
+   "task_id": "HumanEval/131",
+   "entry_point": "digits",
+   "n_asserts": 7,
+   "n_tests": 7,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn digits(n: Int) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_132",
+   "task_id": "HumanEval/132",
+   "entry_point": "is_nested",
+   "n_asserts": 14,
+   "n_tests": 14,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn is_nested(string: Str) -> Bool",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_133",
+   "task_id": "HumanEval/133",
+   "entry_point": "sum_squares",
+   "n_asserts": 12,
+   "n_tests": 12,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn sum_squares(lst: List[Float]) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_134",
+   "task_id": "HumanEval/134",
+   "entry_point": "check_if_last_char_is_a_letter",
+   "n_asserts": 11,
+   "n_tests": 10,
+   "dropped": {
+    "untranslatable": 1
+   },
+   "status": "translated",
+   "signature": "fn check_if_last_char_is_a_letter(txt: Str) -> Bool",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_135",
+   "task_id": "HumanEval/135",
+   "entry_point": "can_arrange",
+   "n_asserts": 5,
+   "n_tests": 5,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn can_arrange(arr: List[Int]) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_136",
+   "task_id": "HumanEval/136",
+   "entry_point": "largest_smallest_integers",
+   "status": "skipped",
+   "reason": "tuple",
+   "detail": ""
+  },
+  {
+   "id": "HumanEval_137",
+   "task_id": "HumanEval/137",
+   "entry_point": "compare_one",
+   "n_asserts": 9,
+   "n_tests": 4,
+   "dropped": {
+    "untranslatable": 1,
+    "inconsistent_types": 4
+   },
+   "status": "translated",
+   "signature": "fn compare_one(a: Int, b: Float) -> Float",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_138",
+   "task_id": "HumanEval/138",
+   "entry_point": "is_equal_to_sum_even",
+   "n_asserts": 8,
+   "n_tests": 8,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn is_equal_to_sum_even(n: Int) -> Bool",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_139",
+   "task_id": "HumanEval/139",
+   "entry_point": "special_factorial",
+   "n_asserts": 4,
+   "n_tests": 4,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn special_factorial(n: Int) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_140",
+   "task_id": "HumanEval/140",
+   "entry_point": "fix_spaces",
+   "n_asserts": 5,
+   "n_tests": 5,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn fix_spaces(text: Str) -> Str",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_141",
+   "task_id": "HumanEval/141",
+   "entry_point": "file_name_check",
+   "n_asserts": 26,
+   "n_tests": 26,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn file_name_check(file_name: Str) -> Str",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_142",
+   "task_id": "HumanEval/142",
+   "entry_point": "sum_squares",
+   "n_asserts": 11,
+   "n_tests": 11,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn sum_squares(lst: List[Int]) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_143",
+   "task_id": "HumanEval/143",
+   "entry_point": "words_in_sentence",
+   "n_asserts": 7,
+   "n_tests": 7,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn words_in_sentence(sentence: Str) -> Str",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_144",
+   "task_id": "HumanEval/144",
+   "entry_point": "simplify",
+   "n_asserts": 13,
+   "n_tests": 13,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn simplify(x: Str, n: Str) -> Bool",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_145",
+   "task_id": "HumanEval/145",
+   "entry_point": "order_by_points",
+   "n_asserts": 7,
+   "n_tests": 6,
+   "dropped": {
+    "untranslatable": 1
+   },
+   "status": "translated",
+   "signature": "fn order_by_points(nums: List[Int]) -> List[Int]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_146",
+   "task_id": "HumanEval/146",
+   "entry_point": "specialFilter",
+   "n_asserts": 7,
+   "n_tests": 7,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn special_filter(nums: List[Int]) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_147",
+   "task_id": "HumanEval/147",
+   "entry_point": "get_max_triples",
+   "n_asserts": 4,
+   "n_tests": 4,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn get_max_triples(n: Int) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_148",
+   "task_id": "HumanEval/148",
+   "entry_point": "bf",
+   "status": "skipped",
+   "reason": "tuple",
+   "detail": ""
+  },
+  {
+   "id": "HumanEval_149",
+   "task_id": "HumanEval/149",
+   "entry_point": "sorted_list_sum",
+   "n_asserts": 7,
+   "n_tests": 7,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn sorted_list_sum(lst: List[Str]) -> List[Str]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_150",
+   "task_id": "HumanEval/150",
+   "entry_point": "x_or_y",
+   "n_asserts": 10,
+   "n_tests": 10,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn x_or_y(n: Int, x: Int, y: Int) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_151",
+   "task_id": "HumanEval/151",
+   "entry_point": "double_the_difference",
+   "n_asserts": 7,
+   "n_tests": 6,
+   "dropped": {
+    "non_literal": 1
+   },
+   "status": "translated",
+   "signature": "fn double_the_difference(lst: List[Float]) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_152",
+   "task_id": "HumanEval/152",
+   "entry_point": "compare",
+   "n_asserts": 5,
+   "n_tests": 4,
+   "dropped": {
+    "untranslatable": 1
+   },
+   "status": "translated",
+   "signature": "fn compare(game: List[Int], guess: List[Int]) -> List[Int]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_153",
+   "task_id": "HumanEval/153",
+   "entry_point": "Strongest_Extension",
+   "n_asserts": 9,
+   "n_tests": 9,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn strongest_extension(class_name: Str, extensions: List[Str]) -> Str",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_154",
+   "task_id": "HumanEval/154",
+   "entry_point": "cycpattern_check",
+   "n_asserts": 6,
+   "n_tests": 6,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn cycpattern_check(a: Str, b: Str) -> Bool",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_155",
+   "task_id": "HumanEval/155",
+   "entry_point": "even_odd_count",
+   "status": "skipped",
+   "reason": "tuple",
+   "detail": ""
+  },
+  {
+   "id": "HumanEval_156",
+   "task_id": "HumanEval/156",
+   "entry_point": "int_to_mini_roman",
+   "n_asserts": 15,
+   "n_tests": 14,
+   "dropped": {
+    "untranslatable": 1
+   },
+   "status": "translated",
+   "signature": "fn int_to_mini_roman(number: Int) -> Str",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_157",
+   "task_id": "HumanEval/157",
+   "entry_point": "right_angle_triangle",
+   "n_asserts": 11,
+   "n_tests": 11,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn right_angle_triangle(a: Int, b: Int, c: Int) -> Bool",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_158",
+   "task_id": "HumanEval/158",
+   "entry_point": "find_max",
+   "n_asserts": 10,
+   "n_tests": 10,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn find_max(words: List[Str]) -> Str",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_159",
+   "task_id": "HumanEval/159",
+   "entry_point": "eat",
+   "n_asserts": 8,
+   "n_tests": 6,
+   "dropped": {
+    "untranslatable": 2
+   },
+   "status": "translated",
+   "signature": "fn eat(number: Int, need: Int, remaining: Int) -> List[Int]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_160",
+   "task_id": "HumanEval/160",
+   "entry_point": "do_algebra",
+   "n_asserts": 4,
+   "n_tests": 3,
+   "dropped": {
+    "untranslatable": 1
+   },
+   "status": "translated",
+   "signature": "fn do_algebra(operator: List[Str], operand: List[Int]) -> Int",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_161",
+   "task_id": "HumanEval/161",
+   "entry_point": "solve",
+   "n_asserts": 8,
+   "n_tests": 8,
+   "dropped": {},
+   "status": "translated",
+   "signature": "fn solve(s: Str) -> Str",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_162",
+   "task_id": "HumanEval/162",
+   "entry_point": "string_to_md5",
+   "n_asserts": 5,
+   "n_tests": 4,
+   "dropped": {
+    "untranslatable": 1
+   },
+   "status": "translated",
+   "signature": "fn string_to_md5(text: Str) -> Option[Str]",
+   "types": "inferred"
+  },
+  {
+   "id": "HumanEval_163",
+   "task_id": "HumanEval/163",
+   "entry_point": "generate_integers",
+   "n_asserts": 5,
+   "n_tests": 4,
+   "dropped": {
+    "untranslatable": 1
+   },
+   "status": "translated",
+   "signature": "fn generate_integers(a: Int, b: Int) -> List[Int]",
+   "types": "inferred"
+  }
+ ]
+}

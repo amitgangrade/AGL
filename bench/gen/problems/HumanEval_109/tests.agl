@@ -1,0 +1,19 @@
+test "case 1" {
+  assert move_one_ball([3, 4, 5, 1, 2]) == true
+}
+
+test "case 2" {
+  assert move_one_ball([3, 5, 10, 1, 2]) == true
+}
+
+test "case 3" {
+  assert move_one_ball([4, 3, 1, 2]) == false
+}
+
+test "case 4" {
+  assert move_one_ball([3, 5, 4, 1, 2]) == false
+}
+
+test "case 5" {
+  assert move_one_ball([]) == true
+}

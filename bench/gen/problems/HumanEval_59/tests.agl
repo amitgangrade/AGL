@@ -1,0 +1,19 @@
+test "case 1" {
+  assert largest_prime_factor(15) == 5
+}
+
+test "case 2" {
+  assert largest_prime_factor(27) == 3
+}
+
+test "case 3" {
+  assert largest_prime_factor(63) == 7
+}
+
+test "case 4" {
+  assert largest_prime_factor(330) == 11
+}
+
+test "case 5" {
+  assert largest_prime_factor(13195) == 29
+}

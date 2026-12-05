@@ -1,0 +1,15 @@
+use std.int
+use std.list
+use std.str
+
+fn encrypt(s: Str) -> Str {
+  let base = str.char_code("a")
+  let letters = list.map(str.chars(s), f: fn(c: Str) -> Str {
+    if str.is_lower(c) {
+      str.from_char_code(base + int.mod_floor(str.char_code(c) - base + 4, by: 26))
+    } else {
+      c
+    }
+  })
+  str.join(letters, sep: "")
+}

@@ -1,0 +1,15 @@
+test "case 1" {
+  assert greatest_common_divisor(3, b: 7) == 1
+}
+
+test "case 2" {
+  assert greatest_common_divisor(10, b: 15) == 5
+}
+
+test "case 3" {
+  assert greatest_common_divisor(49, b: 14) == 7
+}
+
+test "case 4" {
+  assert greatest_common_divisor(144, b: 60) == 12
+}

@@ -1,0 +1,11 @@
+test "case 1" {
+  assert all_prefixes("") == []
+}
+
+test "case 2" {
+  assert all_prefixes("asdfgh") == ["a", "as", "asd", "asdf", "asdfg", "asdfgh"]
+}
+
+test "case 3" {
+  assert all_prefixes("WWW") == ["W", "WW", "WWW"]
+}

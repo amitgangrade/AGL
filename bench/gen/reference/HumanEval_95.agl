@@ -1,0 +1,11 @@
+use std.list
+use std.map
+use std.str
+
+fn check_dict_case(dict: Map[Str, Str]) -> Bool {
+  let ks = map.keys(dict)
+  if list.is_empty(ks) {
+    return false
+  }
+  list.all(ks, pred: fn(k: Str) -> Bool { str.is_lower(k) }) or list.all(ks, pred: fn(k: Str) -> Bool { str.is_upper(k) })
+}

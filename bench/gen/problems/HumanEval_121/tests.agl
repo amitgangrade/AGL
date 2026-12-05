@@ -1,0 +1,27 @@
+test "case 1" {
+  assert solution([5, 8, 7, 1]) == 12
+}
+
+test "case 2" {
+  assert solution([3, 3, 3, 3, 3]) == 9
+}
+
+test "case 3" {
+  assert solution([30, 13, 24, 321]) == 0
+}
+
+test "case 4" {
+  assert solution([5, 9]) == 5
+}
+
+test "case 5" {
+  assert solution([2, 4, 8]) == 0
+}
+
+test "case 6" {
+  assert solution([30, 13, 23, 32]) == 23
+}
+
+test "case 7" {
+  assert solution([3, 13, 2, 9]) == 3
+}

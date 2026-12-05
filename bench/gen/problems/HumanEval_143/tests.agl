@@ -1,0 +1,27 @@
+test "case 1" {
+  assert words_in_sentence("This is a test") == "is"
+}
+
+test "case 2" {
+  assert words_in_sentence("lets go for swimming") == "go for"
+}
+
+test "case 3" {
+  assert words_in_sentence("there is no place available here") == "there is no place"
+}
+
+test "case 4" {
+  assert words_in_sentence("Hi I am Hussein") == "Hi am Hussein"
+}
+
+test "case 5" {
+  assert words_in_sentence("go for it") == "go for it"
+}
+
+test "case 6" {
+  assert words_in_sentence("here") == ""
+}
+
+test "case 7" {
+  assert words_in_sentence("here is") == "is"
+}

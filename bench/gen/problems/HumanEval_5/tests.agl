@@ -1,0 +1,11 @@
+test "case 1" {
+  assert intersperse([], delimeter: 7) == []
+}
+
+test "case 2" {
+  assert intersperse([5, 6, 3, 2], delimeter: 8) == [5, 8, 6, 8, 3, 8, 2]
+}
+
+test "case 3" {
+  assert intersperse([2, 2, 2], delimeter: 2) == [2, 2, 2, 2, 2]
+}

@@ -1,0 +1,23 @@
+test "case 1" {
+  assert below_threshold([1, 2, 4, 10], t: 100)
+}
+
+test "case 2" {
+  assert not below_threshold([1, 20, 4, 10], t: 5)
+}
+
+test "case 3" {
+  assert below_threshold([1, 20, 4, 10], t: 21)
+}
+
+test "case 4" {
+  assert below_threshold([1, 20, 4, 10], t: 22)
+}
+
+test "case 5" {
+  assert below_threshold([1, 8, 4, 10], t: 11)
+}
+
+test "case 6" {
+  assert not below_threshold([1, 8, 4, 10], t: 10)
+}

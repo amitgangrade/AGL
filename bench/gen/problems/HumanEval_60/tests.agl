@@ -1,0 +1,19 @@
+test "case 1" {
+  assert sum_to_n(1) == 1
+}
+
+test "case 2" {
+  assert sum_to_n(6) == 21
+}
+
+test "case 3" {
+  assert sum_to_n(11) == 66
+}
+
+test "case 4" {
+  assert sum_to_n(30) == 465
+}
+
+test "case 5" {
+  assert sum_to_n(100) == 5050
+}

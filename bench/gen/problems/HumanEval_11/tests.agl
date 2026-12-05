@@ -1,0 +1,11 @@
+test "case 1" {
+  assert string_xor("111000", b: "101010") == "010010"
+}
+
+test "case 2" {
+  assert string_xor("1", b: "1") == "0"
+}
+
+test "case 3" {
+  assert string_xor("0101", b: "0000") == "0101"
+}

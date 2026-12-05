@@ -1,0 +1,21 @@
+use std.float
+
+test "case 1" {
+  assert float.abs(median([3, 1, 2, 4, 5]) - 3.0) < 0.000001
+}
+
+test "case 2" {
+  assert float.abs(median([-10, 4, 6, 1000, 10, 20]) - 8.0) < 0.000001
+}
+
+test "case 3" {
+  assert float.abs(median([5]) - 5.0) < 0.000001
+}
+
+test "case 4" {
+  assert float.abs(median([6, 5]) - 5.5) < 0.000001
+}
+
+test "case 5" {
+  assert float.abs(median([8, 1, 3, 9, 9, 2, 7]) - 7.0) < 0.000001
+}

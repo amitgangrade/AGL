@@ -1,0 +1,19 @@
+test "case 1" {
+  assert encode("TEST") == "tgst"
+}
+
+test "case 2" {
+  assert encode("Mudasir") == "mWDCSKR"
+}
+
+test "case 3" {
+  assert encode("YES") == "ygs"
+}
+
+test "case 4" {
+  assert encode("This is a message") == "tHKS KS C MGSSCGG"
+}
+
+test "case 5" {
+  assert encode("I DoNt KnOw WhAt tO WrItE") == "k dQnT kNqW wHcT Tq wRkTg"
+}

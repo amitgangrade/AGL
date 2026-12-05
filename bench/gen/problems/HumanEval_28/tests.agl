@@ -1,0 +1,11 @@
+test "case 1" {
+  assert concatenate([]) == ""
+}
+
+test "case 2" {
+  assert concatenate(["x", "y", "z"]) == "xyz"
+}
+
+test "case 3" {
+  assert concatenate(["x", "y", "z", "w", "k"]) == "xyzwk"
+}

@@ -119,8 +119,8 @@ test "safe_div rejects zero" {
 ## Standard library (print any module with `agl sig std.NAME`)
 - `io`: `print`, `eprint`, `read_line`.
 - `list`: `len`, `is_empty`, `push`, `get`, `set`, `first`, `last`, `concat`, `reverse`, `slice`, `contains`, `map`, `filter`, `fold`, `any`, `all`, `find`, `sort`, `sort_by`, `range`, `sum`.
-- `str`: `len`, `is_empty`, `split`, `join`, `contains`, `starts_with`, `ends_with`, `index_of`, `slice`, `trim`, `to_upper`, `to_lower`, `chars`, `replace`, `repeat`.
-- `int`: `to_str`, `parse`, `to_float`, `abs`, `min`, `max`, `pow`.
+- `str`: `len`, `is_empty`, `split`, `join`, `contains`, `starts_with`, `ends_with`, `index_of`, `slice`, `trim`, `to_upper`, `to_lower`, `chars`, `replace`, `repeat`, `char_code`, `from_char_code`, `is_digit`, `is_alpha`, `is_upper`, `is_lower`.
+- `int`: `to_str`, `parse`, `to_float`, `abs`, `min`, `max`, `pow`, `div_floor`, `mod_floor` (floor semantics like Python `//` and `%`; `/` and `%` truncate).
 - `float`: `to_str`, `parse`, `to_int`, `sqrt`, `abs`, `floor`, `ceil`, `round`, `pow`, `min`, `max`.
 - `map`: `new`, `set`, `get`, `has`, `remove`, `keys`, `values`, `len`.
 - Others: `fs` (`read`, `write`), `time` (`now_ms`), `rand` (`int`), `env` (`args`), `debug` (`panic`).

@@ -1,0 +1,31 @@
+test "case 1" {
+  assert fizz_buzz(50) == 0
+}
+
+test "case 2" {
+  assert fizz_buzz(78) == 2
+}
+
+test "case 3" {
+  assert fizz_buzz(79) == 3
+}
+
+test "case 4" {
+  assert fizz_buzz(100) == 3
+}
+
+test "case 5" {
+  assert fizz_buzz(200) == 6
+}
+
+test "case 6" {
+  assert fizz_buzz(4000) == 192
+}
+
+test "case 7" {
+  assert fizz_buzz(10000) == 639
+}
+
+test "case 8" {
+  assert fizz_buzz(100000) == 8026
+}

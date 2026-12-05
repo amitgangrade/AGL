@@ -1,0 +1,31 @@
+test "case 1" {
+  assert prod_signs([1, 2, 2, -4]) == Some(-9)
+}
+
+test "case 2" {
+  assert prod_signs([0, 1]) == Some(0)
+}
+
+test "case 3" {
+  assert prod_signs([1, 1, 1, 2, 3, -1, 1]) == Some(-10)
+}
+
+test "case 4" {
+  assert prod_signs([]) == None
+}
+
+test "case 5" {
+  assert prod_signs([2, 4, 1, 2, -1, -1, 9]) == Some(20)
+}
+
+test "case 6" {
+  assert prod_signs([-1, 1, -1, 1]) == Some(4)
+}
+
+test "case 7" {
+  assert prod_signs([-1, 1, 1, 1]) == Some(-4)
+}
+
+test "case 8" {
+  assert prod_signs([-1, 1, 1, 0]) == Some(0)
+}

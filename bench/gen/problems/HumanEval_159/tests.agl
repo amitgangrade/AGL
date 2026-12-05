@@ -1,0 +1,23 @@
+test "case 1" {
+  assert eat(5, need: 6, remaining: 10) == [11, 4]
+}
+
+test "case 2" {
+  assert eat(4, need: 8, remaining: 9) == [12, 1]
+}
+
+test "case 3" {
+  assert eat(1, need: 10, remaining: 10) == [11, 0]
+}
+
+test "case 4" {
+  assert eat(2, need: 11, remaining: 5) == [7, 0]
+}
+
+test "case 5" {
+  assert eat(4, need: 5, remaining: 7) == [9, 2]
+}
+
+test "case 6" {
+  assert eat(4, need: 5, remaining: 1) == [5, 0]
+}

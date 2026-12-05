@@ -1,0 +1,16 @@
+use std.str
+
+fn longest(strings: List[Str]) -> Option[Str] {
+  var best: Option[Str] = None
+  for s in strings {
+    match best {
+      None => { best = Some(s) }
+      Some(b) => {
+        if str.len(s) > str.len(b) {
+          best = Some(s)
+        }
+      }
+    }
+  }
+  best
+}

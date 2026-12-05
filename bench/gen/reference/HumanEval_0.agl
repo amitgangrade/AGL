@@ -1,0 +1,19 @@
+use std.list
+
+fn at(xs: List[Float], index: Int) -> Float {
+  match list.get(xs, index: index) {
+    Some(v) => v
+    None => 0.0
+  }
+}
+
+fn has_close_elements(numbers: List[Float], threshold: Float) -> Bool {
+  let sorted = list.sort(numbers)
+  for i in 1..list.len(sorted) {
+    let gap = at(sorted, index: i) - at(sorted, index: i - 1)
+    if gap < threshold {
+      return true
+    }
+  }
+  false
+}

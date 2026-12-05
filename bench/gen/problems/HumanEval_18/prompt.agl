@@ -1,0 +1,5 @@
+/// Find how many times a given substring can be found in the original string. Count overlaping cases.
+/// how_many_times("", substring: "a") == 0
+/// how_many_times("aaa", substring: "a") == 3
+/// how_many_times("aaaa", substring: "aa") == 3
+fn how_many_times(string: Str, substring: Str) -> Int

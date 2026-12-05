@@ -1,0 +1,25 @@
+use std.map
+
+test "case 1" {
+  assert check_dict_case(map.set(map.set(map.new(), key: "p", value: "pineapple"), key: "b", value: "banana")) == true
+}
+
+test "case 2" {
+  assert check_dict_case(map.set(map.set(map.set(map.new(), key: "p", value: "pineapple"), key: "A", value: "banana"), key: "B", value: "banana")) == false
+}
+
+test "case 3" {
+  assert check_dict_case(map.set(map.set(map.set(map.new(), key: "Name", value: "John"), key: "Age", value: "36"), key: "City", value: "Houston")) == false
+}
+
+test "case 4" {
+  assert check_dict_case(map.set(map.set(map.new(), key: "STATE", value: "NC"), key: "ZIP", value: "12345")) == true
+}
+
+test "case 5" {
+  assert check_dict_case(map.set(map.set(map.new(), key: "fruit", value: "Orange"), key: "taste", value: "Sweet")) == true
+}
+
+test "case 6" {
+  assert check_dict_case(map.new()) == false
+}

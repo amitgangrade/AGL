@@ -1,0 +1,23 @@
+test "case 1" {
+  assert next_smallest([1, 2, 3, 4, 5]) == Some(2)
+}
+
+test "case 2" {
+  assert next_smallest([5, 1, 4, 3, 2]) == Some(2)
+}
+
+test "case 3" {
+  assert next_smallest([]) == None
+}
+
+test "case 4" {
+  assert next_smallest([1, 1]) == None
+}
+
+test "case 5" {
+  assert next_smallest([1, 1, 1, 1, 0]) == Some(1)
+}
+
+test "case 6" {
+  assert next_smallest([-35, 34, 12, -45]) == Some(-35)
+}

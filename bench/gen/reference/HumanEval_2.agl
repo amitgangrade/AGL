@@ -1,0 +1,5 @@
+use std.float
+
+fn truncate_number(number: Float) -> Float {
+  number - float.floor(number)
+}

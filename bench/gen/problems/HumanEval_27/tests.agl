@@ -1,0 +1,11 @@
+test "case 1" {
+  assert flip_case("") == ""
+}
+
+test "case 2" {
+  assert flip_case("Hello!") == "hELLO!"
+}
+
+test "case 3" {
+  assert flip_case("These violent delights have violent ends") == "tHESE VIOLENT DELIGHTS HAVE VIOLENT ENDS"
+}

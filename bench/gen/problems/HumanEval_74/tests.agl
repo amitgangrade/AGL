@@ -1,0 +1,35 @@
+test "case 1" {
+  assert total_match([], lst2: []) == []
+}
+
+test "case 2" {
+  assert total_match(["hi", "admin"], lst2: ["hi", "hi"]) == ["hi", "hi"]
+}
+
+test "case 3" {
+  assert total_match(["hi", "admin"], lst2: ["hi", "hi", "admin", "project"]) == ["hi", "admin"]
+}
+
+test "case 4" {
+  assert total_match(["4"], lst2: ["1", "2", "3", "4", "5"]) == ["4"]
+}
+
+test "case 5" {
+  assert total_match(["hi", "admin"], lst2: ["hI", "Hi"]) == ["hI", "Hi"]
+}
+
+test "case 6" {
+  assert total_match(["hi", "admin"], lst2: ["hI", "hi", "hi"]) == ["hI", "hi", "hi"]
+}
+
+test "case 7" {
+  assert total_match(["hi", "admin"], lst2: ["hI", "hi", "hii"]) == ["hi", "admin"]
+}
+
+test "case 8" {
+  assert total_match([], lst2: ["this"]) == []
+}
+
+test "case 9" {
+  assert total_match(["this"], lst2: []) == []
+}

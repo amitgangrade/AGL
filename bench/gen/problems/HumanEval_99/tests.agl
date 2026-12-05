@@ -1,0 +1,19 @@
+test "case 1" {
+  assert closest_integer("10") == 10
+}
+
+test "case 2" {
+  assert closest_integer("14.5") == 15
+}
+
+test "case 3" {
+  assert closest_integer("-15.5") == -16
+}
+
+test "case 4" {
+  assert closest_integer("15.3") == 15
+}
+
+test "case 5" {
+  assert closest_integer("0") == 0
+}

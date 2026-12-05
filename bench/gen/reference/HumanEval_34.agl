@@ -1,0 +1,9 @@
+use std.map
+
+fn unique(l: List[Int]) -> List[Int] {
+  var seen: Map[Int, Bool] = map.new()
+  for x in l {
+    seen = map.set(seen, key: x, value: true)
+  }
+  map.keys(seen)
+}

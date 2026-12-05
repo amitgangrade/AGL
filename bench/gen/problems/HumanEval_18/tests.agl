@@ -1,0 +1,15 @@
+test "case 1" {
+  assert how_many_times("", substring: "x") == 0
+}
+
+test "case 2" {
+  assert how_many_times("xyxyxyx", substring: "x") == 4
+}
+
+test "case 3" {
+  assert how_many_times("cacacacac", substring: "cac") == 4
+}
+
+test "case 4" {
+  assert how_many_times("john doe", substring: "john") == 1
+}

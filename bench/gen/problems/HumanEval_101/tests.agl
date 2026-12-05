@@ -1,0 +1,23 @@
+test "case 1" {
+  assert words_string("Hi, my name is John") == ["Hi", "my", "name", "is", "John"]
+}
+
+test "case 2" {
+  assert words_string("One, two, three, four, five, six") == ["One", "two", "three", "four", "five", "six"]
+}
+
+test "case 3" {
+  assert words_string("Hi, my name") == ["Hi", "my", "name"]
+}
+
+test "case 4" {
+  assert words_string("One,, two, three, four, five, six,") == ["One", "two", "three", "four", "five", "six"]
+}
+
+test "case 5" {
+  assert words_string("") == []
+}
+
+test "case 6" {
+  assert words_string("ahmed     , gamal") == ["ahmed", "gamal"]
+}

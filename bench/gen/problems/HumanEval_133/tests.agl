@@ -1,0 +1,47 @@
+test "case 1" {
+  assert sum_squares([1.0, 2.0, 3.0]) == 14
+}
+
+test "case 2" {
+  assert sum_squares([1.0, 2.0, 3.0]) == 14
+}
+
+test "case 3" {
+  assert sum_squares([1.0, 3.0, 5.0, 7.0]) == 84
+}
+
+test "case 4" {
+  assert sum_squares([1.4, 4.2, 0.0]) == 29
+}
+
+test "case 5" {
+  assert sum_squares([-2.4, 1.0, 1.0]) == 6
+}
+
+test "case 6" {
+  assert sum_squares([100.0, 1.0, 15.0, 2.0]) == 10230
+}
+
+test "case 7" {
+  assert sum_squares([10000.0, 10000.0]) == 200000000
+}
+
+test "case 8" {
+  assert sum_squares([-1.4, 4.6, 6.3]) == 75
+}
+
+test "case 9" {
+  assert sum_squares([-1.4, 17.9, 18.9, 19.9]) == 1086
+}
+
+test "case 10" {
+  assert sum_squares([0.0]) == 0
+}
+
+test "case 11" {
+  assert sum_squares([-1.0]) == 1
+}
+
+test "case 12" {
+  assert sum_squares([-1.0, 1.0, 0.0]) == 2
+}

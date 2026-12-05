@@ -1,0 +1,27 @@
+test "case 1" {
+  assert vowels_count("abcde") == 2
+}
+
+test "case 2" {
+  assert vowels_count("Alone") == 3
+}
+
+test "case 3" {
+  assert vowels_count("key") == 2
+}
+
+test "case 4" {
+  assert vowels_count("bye") == 1
+}
+
+test "case 5" {
+  assert vowels_count("keY") == 2
+}
+
+test "case 6" {
+  assert vowels_count("bYe") == 1
+}
+
+test "case 7" {
+  assert vowels_count("ACEDY") == 3
+}

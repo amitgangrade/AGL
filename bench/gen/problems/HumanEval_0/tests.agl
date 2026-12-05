@@ -1,0 +1,27 @@
+test "case 1" {
+  assert has_close_elements([1.0, 2.0, 3.9, 4.0, 5.0, 2.2], threshold: 0.3) == true
+}
+
+test "case 2" {
+  assert has_close_elements([1.0, 2.0, 3.9, 4.0, 5.0, 2.2], threshold: 0.05) == false
+}
+
+test "case 3" {
+  assert has_close_elements([1.0, 2.0, 5.9, 4.0, 5.0], threshold: 0.95) == true
+}
+
+test "case 4" {
+  assert has_close_elements([1.0, 2.0, 5.9, 4.0, 5.0], threshold: 0.8) == false
+}
+
+test "case 5" {
+  assert has_close_elements([1.0, 2.0, 3.0, 4.0, 5.0, 2.0], threshold: 0.1) == true
+}
+
+test "case 6" {
+  assert has_close_elements([1.1, 2.2, 3.1, 4.1, 5.1], threshold: 1.0) == true
+}
+
+test "case 7" {
+  assert has_close_elements([1.1, 2.2, 3.1, 4.1, 5.1], threshold: 0.5) == false
+}

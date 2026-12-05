@@ -1,0 +1,19 @@
+test "case 1" {
+  assert add(0, y: 1) == 1
+}
+
+test "case 2" {
+  assert add(1, y: 0) == 1
+}
+
+test "case 3" {
+  assert add(2, y: 3) == 5
+}
+
+test "case 4" {
+  assert add(5, y: 7) == 12
+}
+
+test "case 5" {
+  assert add(7, y: 5) == 12
+}

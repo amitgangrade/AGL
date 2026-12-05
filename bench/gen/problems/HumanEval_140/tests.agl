@@ -1,0 +1,19 @@
+test "case 1" {
+  assert fix_spaces("Example") == "Example"
+}
+
+test "case 2" {
+  assert fix_spaces("Mudasir Hanif ") == "Mudasir_Hanif_"
+}
+
+test "case 3" {
+  assert fix_spaces("Yellow Yellow  Dirty  Fellow") == "Yellow_Yellow__Dirty__Fellow"
+}
+
+test "case 4" {
+  assert fix_spaces("Exa   mple") == "Exa-mple"
+}
+
+test "case 5" {
+  assert fix_spaces("   Exa 1 2 2 mple") == "-Exa_1_2_2_mple"
+}
