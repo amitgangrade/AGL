@@ -706,18 +706,23 @@ impl<'p> Interp<'p> {
         }
         Ok(match (b.module, b.name) {
             ("io", "print") => {
-                let out = std::io::stdout();
-                let mut lock = out.lock();
-                let _ = writeln!(lock, "{}", as_str(&a[0]));
+                if !crate::sink::out_line(as_str(&a[0])) {
+                    let out = std::io::stdout();
+                    let mut lock = out.lock();
+                    let _ = writeln!(lock, "{}", as_str(&a[0]));
+                }
                 Value::Unit
             }
             ("io", "eprint") => {
-                eprintln!("{}", as_str(&a[0]));
+                if !crate::sink::err_line(as_str(&a[0])) {
+                    eprintln!("{}", as_str(&a[0]));
+                }
                 Value::Unit
             }
             ("io", "read_line") => {
                 let mut line = String::new();
-                match std::io::stdin().read_line(&mut line) {
+                let got = if crate::sink::capturing() { Ok(0) } else { std::io::stdin().read_line(&mut line) };
+                match got {
                     Ok(0) | Err(_) => self.none(),
                     Ok(_) => {
                         let t = line.trim_end_matches(['\n', '\r']).to_string();

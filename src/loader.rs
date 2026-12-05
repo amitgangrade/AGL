@@ -21,7 +21,18 @@ pub struct Program {
 }
 
 pub fn load(entry: &Path) -> Result<(Program, Vec<Diag>), String> {
-    let text = std::fs::read_to_string(entry).map_err(|e| format!("cannot read `{}`: {}", entry.display(), e))?;
+    load_with(entry, &HashMap::new())
+}
+
+/// Like `load`, but a file whose path (as displayed in diagnostics) is a key
+/// of `overrides` is read from the map instead of the disk. Structural edits
+/// use this to check a program before writing it.
+pub fn load_with(entry: &Path, overrides: &HashMap<String, String>) -> Result<(Program, Vec<Diag>), String> {
+    let read = |p: &Path| match overrides.get(&p.display().to_string()) {
+        Some(t) => Ok(t.clone()),
+        None => std::fs::read_to_string(p),
+    };
+    let text = read(entry).map_err(|e| format!("cannot read `{}`: {}", entry.display(), e))?;
     let mut sm = SourceMap::default();
     let mut diags = Vec::new();
     let mut next_id = 0u32;
@@ -76,7 +87,7 @@ pub fn load(entry: &Path) -> Result<(Program, Vec<Diag>), String> {
                 file.push(s);
             }
             file.set_extension("agl");
-            match std::fs::read_to_string(&file) {
+            match read(&file) {
                 Ok(text) => {
                     let fid = prog.sm.add(file.display().to_string(), text);
                     let src = prog.sm.file(fid).text.clone();
