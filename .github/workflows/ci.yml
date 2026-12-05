@@ -27,3 +27,21 @@ jobs:
           targets: aarch64-apple-ios, aarch64-linux-android
       - run: cargo build --release --target aarch64-apple-ios
       - run: cargo check --release --target aarch64-linux-android
+
+  bench-selftest:
+    # The evaluation harness, checked offline with scripted model responses
+    # (no API key, no cost): translation, reference solutions, verifiers.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: cargo build --release
+      - run: python3 bench/lib/llm.py
+      - run: python3 bench/gen/translate.py --validate
+      - run: python3 bench/gen/run.py --reference
+      - run: python3 bench/gen/run.py --lang python --reference
+      - run: python3 bench/gen/run.py --self-test
+      - run: python3 bench/maint/run.py --self-test
