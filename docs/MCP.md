@@ -87,3 +87,7 @@ is a definition of the entry module (or one it imports by name), `a.b.name`, or
   until the server exits.
 - Edits check the edited program in memory before writing, so `atomic` never
   leaves a broken file behind, even briefly.
+- `agl_users` and `agl_rename` see the program loaded from `path`: the entry file
+  and everything it imports. Give the top-level entry (the file with `main`) so
+  that every module that might refer to the definition is included. Mentions in
+  comments and `///` docs are not references and are not renamed.

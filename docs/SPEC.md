@@ -300,7 +300,8 @@ unless it is exactly the expected definition(s): one definition with the same na
 for `replace`, one or more definitions with fresh names for `add`, and never a
 `module` or `use` line. `rename` refuses a name that breaks the naming rules, is a
 keyword or built-in type, or collides with a definition or import in the defining
-module or in any module that imports the item by name. Only the edited byte ranges
+module or in any module that imports the item by name; it updates the references
+in the program loaded from F (the entry and its imports). Only the edited byte ranges
 change (an item's range includes its `///` docs); all other bytes, comments
 included, are preserved. The whole program is then re-checked and the report lists
 its diagnostics:

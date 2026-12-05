@@ -418,7 +418,7 @@ pub fn cli(args: &[String]) -> i32 {
             edit::run(f, op, &edit::Opts { atomic, root: None })
         }
         (Some("mcp"), _) => return mcp::serve(a.opts.get("root").map(|s| s.as_str())),
-        _ => return usage("see below"),
+        _ => return usage("missing or unknown arguments"),
     };
     if json {
         println!("{}", report.json);
