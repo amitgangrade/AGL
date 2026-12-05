@@ -1,0 +1,11 @@
+test "case 1" {
+  assert longest([]) == None
+}
+
+test "case 2" {
+  assert longest(["x", "y", "z"]) == Some("x")
+}
+
+test "case 3" {
+  assert longest(["x", "yyy", "zzzz", "www", "kkkk", "abc"]) == Some("zzzz")
+}

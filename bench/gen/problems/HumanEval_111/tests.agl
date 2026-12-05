@@ -1,0 +1,33 @@
+use std.map
+
+test "case 1" {
+  assert histogram("a b b a") == map.set(map.set(map.new(), key: "a", value: 2), key: "b", value: 2)
+}
+
+test "case 2" {
+  assert histogram("a b c a b") == map.set(map.set(map.new(), key: "a", value: 2), key: "b", value: 2)
+}
+
+test "case 3" {
+  assert histogram("a b c d g") == map.set(map.set(map.set(map.set(map.set(map.new(), key: "a", value: 1), key: "b", value: 1), key: "c", value: 1), key: "d", value: 1), key: "g", value: 1)
+}
+
+test "case 4" {
+  assert histogram("r t g") == map.set(map.set(map.set(map.new(), key: "r", value: 1), key: "t", value: 1), key: "g", value: 1)
+}
+
+test "case 5" {
+  assert histogram("b b b b a") == map.set(map.new(), key: "b", value: 4)
+}
+
+test "case 6" {
+  assert histogram("r t g") == map.set(map.set(map.set(map.new(), key: "r", value: 1), key: "t", value: 1), key: "g", value: 1)
+}
+
+test "case 7" {
+  assert histogram("") == map.new()
+}
+
+test "case 8" {
+  assert histogram("a") == map.set(map.new(), key: "a", value: 1)
+}

@@ -1,0 +1,13 @@
+use std.float
+
+test "case 1" {
+  assert float.abs(truncate_number(3.5) - 0.5) < 0.000001
+}
+
+test "case 2" {
+  assert float.abs(truncate_number(1.33) - 0.33) < 0.000001
+}
+
+test "case 3" {
+  assert float.abs(truncate_number(123.456) - 0.456) < 0.000001
+}

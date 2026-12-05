@@ -1,0 +1,15 @@
+test "case 1" {
+  assert separate_paren_groups("(()()) ((())) () ((())()())") == ["(()())", "((()))", "()", "((())()())"]
+}
+
+test "case 2" {
+  assert separate_paren_groups("() (()) ((())) (((())))") == ["()", "(())", "((()))", "(((())))"]
+}
+
+test "case 3" {
+  assert separate_paren_groups("(()(())((())))") == ["(()(())((())))"]
+}
+
+test "case 4" {
+  assert separate_paren_groups("( ) (( )) (( )( ))") == ["()", "(())", "(()())"]
+}

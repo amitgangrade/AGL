@@ -1,0 +1,19 @@
+use std.list
+use std.map
+
+fn remove_duplicates(numbers: List[Int]) -> List[Int] {
+  var counts: Map[Int, Int] = map.new()
+  for n in numbers {
+    let seen = match map.get(counts, key: n) {
+      Some(c) => c
+      None => 0
+    }
+    counts = map.set(counts, key: n, value: seen + 1)
+  }
+  list.filter(numbers, keep: fn(n: Int) -> Bool {
+    match map.get(counts, key: n) {
+      Some(c) => c == 1
+      None => false
+    }
+  })
+}

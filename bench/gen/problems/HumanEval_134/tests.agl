@@ -1,0 +1,39 @@
+test "case 1" {
+  assert check_if_last_char_is_a_letter("apple") == false
+}
+
+test "case 2" {
+  assert check_if_last_char_is_a_letter("apple pi e") == true
+}
+
+test "case 3" {
+  assert check_if_last_char_is_a_letter("eeeee") == false
+}
+
+test "case 4" {
+  assert check_if_last_char_is_a_letter("A") == true
+}
+
+test "case 5" {
+  assert check_if_last_char_is_a_letter("Pumpkin pie ") == false
+}
+
+test "case 6" {
+  assert check_if_last_char_is_a_letter("Pumpkin pie 1") == false
+}
+
+test "case 7" {
+  assert check_if_last_char_is_a_letter("") == false
+}
+
+test "case 8" {
+  assert check_if_last_char_is_a_letter("eeeee e ") == false
+}
+
+test "case 9" {
+  assert check_if_last_char_is_a_letter("apple pie") == false
+}
+
+test "case 10" {
+  assert check_if_last_char_is_a_letter("apple pi e ") == false
+}

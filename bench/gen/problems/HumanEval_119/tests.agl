@@ -1,0 +1,47 @@
+test "case 1" {
+  assert match_parens(["()(", ")"]) == "Yes"
+}
+
+test "case 2" {
+  assert match_parens([")", ")"]) == "No"
+}
+
+test "case 3" {
+  assert match_parens(["(()(())", "())())"]) == "No"
+}
+
+test "case 4" {
+  assert match_parens([")())", "(()()("]) == "Yes"
+}
+
+test "case 5" {
+  assert match_parens(["(())))", "(()())(("]) == "Yes"
+}
+
+test "case 6" {
+  assert match_parens(["()", "())"]) == "No"
+}
+
+test "case 7" {
+  assert match_parens(["(()(", "()))()"]) == "Yes"
+}
+
+test "case 8" {
+  assert match_parens(["((((", "((())"]) == "No"
+}
+
+test "case 9" {
+  assert match_parens([")(()", "(()("]) == "No"
+}
+
+test "case 10" {
+  assert match_parens([")(", ")("]) == "No"
+}
+
+test "case 11" {
+  assert match_parens(["(", ")"]) == "Yes"
+}
+
+test "case 12" {
+  assert match_parens([")", "("]) == "Yes"
+}

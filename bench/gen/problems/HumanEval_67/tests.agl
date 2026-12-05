@@ -1,0 +1,27 @@
+test "case 1" {
+  assert fruit_distribution("5 apples and 6 oranges", n: 19) == 8
+}
+
+test "case 2" {
+  assert fruit_distribution("5 apples and 6 oranges", n: 21) == 10
+}
+
+test "case 3" {
+  assert fruit_distribution("0 apples and 1 oranges", n: 3) == 2
+}
+
+test "case 4" {
+  assert fruit_distribution("1 apples and 0 oranges", n: 3) == 2
+}
+
+test "case 5" {
+  assert fruit_distribution("2 apples and 3 oranges", n: 100) == 95
+}
+
+test "case 6" {
+  assert fruit_distribution("2 apples and 3 oranges", n: 5) == 0
+}
+
+test "case 7" {
+  assert fruit_distribution("1 apples and 100 oranges", n: 120) == 19
+}

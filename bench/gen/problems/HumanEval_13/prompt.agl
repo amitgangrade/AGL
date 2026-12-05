@@ -1,0 +1,4 @@
+/// Return a greatest common divisor of two integers a and b
+/// greatest_common_divisor(3, b: 5) == 1
+/// greatest_common_divisor(25, b: 15) == 5
+fn greatest_common_divisor(a: Int, b: Int) -> Int

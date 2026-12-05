@@ -1,0 +1,43 @@
+test "case 1" {
+  assert right_angle_triangle(3, b: 4, c: 5) == true
+}
+
+test "case 2" {
+  assert right_angle_triangle(1, b: 2, c: 3) == false
+}
+
+test "case 3" {
+  assert right_angle_triangle(10, b: 6, c: 8) == true
+}
+
+test "case 4" {
+  assert right_angle_triangle(2, b: 2, c: 2) == false
+}
+
+test "case 5" {
+  assert right_angle_triangle(7, b: 24, c: 25) == true
+}
+
+test "case 6" {
+  assert right_angle_triangle(10, b: 5, c: 7) == false
+}
+
+test "case 7" {
+  assert right_angle_triangle(5, b: 12, c: 13) == true
+}
+
+test "case 8" {
+  assert right_angle_triangle(15, b: 8, c: 17) == true
+}
+
+test "case 9" {
+  assert right_angle_triangle(48, b: 55, c: 73) == true
+}
+
+test "case 10" {
+  assert right_angle_triangle(1, b: 1, c: 1) == false
+}
+
+test "case 11" {
+  assert right_angle_triangle(2, b: 2, c: 10) == false
+}

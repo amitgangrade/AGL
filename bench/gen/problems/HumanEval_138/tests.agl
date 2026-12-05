@@ -1,0 +1,31 @@
+test "case 1" {
+  assert is_equal_to_sum_even(4) == false
+}
+
+test "case 2" {
+  assert is_equal_to_sum_even(6) == false
+}
+
+test "case 3" {
+  assert is_equal_to_sum_even(8) == true
+}
+
+test "case 4" {
+  assert is_equal_to_sum_even(10) == true
+}
+
+test "case 5" {
+  assert is_equal_to_sum_even(11) == false
+}
+
+test "case 6" {
+  assert is_equal_to_sum_even(12) == true
+}
+
+test "case 7" {
+  assert is_equal_to_sum_even(13) == false
+}
+
+test "case 8" {
+  assert is_equal_to_sum_even(16) == true
+}

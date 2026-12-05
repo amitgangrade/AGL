@@ -1,0 +1,31 @@
+test "case 1" {
+  assert encrypt("hi") == "lm"
+}
+
+test "case 2" {
+  assert encrypt("asdfghjkl") == "ewhjklnop"
+}
+
+test "case 3" {
+  assert encrypt("gf") == "kj"
+}
+
+test "case 4" {
+  assert encrypt("et") == "ix"
+}
+
+test "case 5" {
+  assert encrypt("faewfawefaewg") == "jeiajeaijeiak"
+}
+
+test "case 6" {
+  assert encrypt("hellomyfriend") == "lippsqcjvmirh"
+}
+
+test "case 7" {
+  assert encrypt("dxzdlmnilfuhmilufhlihufnmlimnufhlimnufhfucufh") == "hbdhpqrmpjylqmpyjlpmlyjrqpmqryjlpmqryjljygyjl"
+}
+
+test "case 8" {
+  assert encrypt("a") == "e"
+}

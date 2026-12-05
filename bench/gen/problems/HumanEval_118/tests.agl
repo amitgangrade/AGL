@@ -1,0 +1,51 @@
+test "case 1" {
+  assert get_closest_vowel("yogurt") == "u"
+}
+
+test "case 2" {
+  assert get_closest_vowel("full") == "u"
+}
+
+test "case 3" {
+  assert get_closest_vowel("easy") == ""
+}
+
+test "case 4" {
+  assert get_closest_vowel("eAsy") == ""
+}
+
+test "case 5" {
+  assert get_closest_vowel("ali") == ""
+}
+
+test "case 6" {
+  assert get_closest_vowel("bad") == "a"
+}
+
+test "case 7" {
+  assert get_closest_vowel("most") == "o"
+}
+
+test "case 8" {
+  assert get_closest_vowel("ab") == ""
+}
+
+test "case 9" {
+  assert get_closest_vowel("ba") == ""
+}
+
+test "case 10" {
+  assert get_closest_vowel("quick") == ""
+}
+
+test "case 11" {
+  assert get_closest_vowel("anime") == "i"
+}
+
+test "case 12" {
+  assert get_closest_vowel("Asia") == ""
+}
+
+test "case 13" {
+  assert get_closest_vowel("Above") == "o"
+}

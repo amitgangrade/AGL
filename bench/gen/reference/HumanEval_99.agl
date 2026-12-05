@@ -1,0 +1,8 @@
+use std.float
+
+fn closest_integer(value: Str) -> Int {
+  match float.parse(value) {
+    Some(x) => float.to_int(float.round(x))
+    None => 0
+  }
+}

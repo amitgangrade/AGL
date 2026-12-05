@@ -1,0 +1,19 @@
+test "case 1" {
+  assert max_fill([[0, 0, 1, 0], [0, 1, 0, 0], [1, 1, 1, 1]], capacity: 1) == 6
+}
+
+test "case 2" {
+  assert max_fill([[0, 0, 1, 1], [0, 0, 0, 0], [1, 1, 1, 1], [0, 1, 1, 1]], capacity: 2) == 5
+}
+
+test "case 3" {
+  assert max_fill([[0, 0, 0], [0, 0, 0]], capacity: 5) == 0
+}
+
+test "case 4" {
+  assert max_fill([[1, 1, 1, 1], [1, 1, 1, 1]], capacity: 2) == 4
+}
+
+test "case 5" {
+  assert max_fill([[1, 1, 1, 1], [1, 1, 1, 1]], capacity: 9) == 2
+}

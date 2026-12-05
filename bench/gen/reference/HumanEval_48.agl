@@ -1,0 +1,6 @@
+use std.list
+use std.str
+
+fn is_palindrome(text: Str) -> Bool {
+  str.join(list.reverse(str.chars(text)), sep: "") == text
+}

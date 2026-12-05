@@ -1,0 +1,10 @@
+use std.map
+use std.str
+
+fn count_distinct_characters(string: Str) -> Int {
+  var seen: Map[Str, Bool] = map.new()
+  for c in str.chars(str.to_lower(string)) {
+    seen = map.set(seen, key: c, value: true)
+  }
+  map.len(seen)
+}

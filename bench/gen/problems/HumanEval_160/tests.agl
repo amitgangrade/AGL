@@ -1,0 +1,11 @@
+test "case 1" {
+  assert do_algebra(["**", "*", "+"], operand: [2, 3, 4, 5]) == 37
+}
+
+test "case 2" {
+  assert do_algebra(["+", "*", "-"], operand: [2, 3, 4, 5]) == 9
+}
+
+test "case 3" {
+  assert do_algebra(["//", "*"], operand: [7, 3, 4]) == 8
+}

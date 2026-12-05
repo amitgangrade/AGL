@@ -1,0 +1,15 @@
+test "case 1" {
+  assert split_words("Hello world!") == ["Hello", "world!"]
+}
+
+test "case 2" {
+  assert split_words("Hello,world!") == ["Hello", "world!"]
+}
+
+test "case 3" {
+  assert split_words("Hello world,!") == ["Hello", "world,!"]
+}
+
+test "case 4" {
+  assert split_words("Hello,Hello,world !") == ["Hello,Hello,world", "!"]
+}

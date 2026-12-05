@@ -1,0 +1,27 @@
+test "case 1" {
+  assert select_words("Mary had a little lamb", n: 4) == ["little"]
+}
+
+test "case 2" {
+  assert select_words("Mary had a little lamb", n: 3) == ["Mary", "lamb"]
+}
+
+test "case 3" {
+  assert select_words("simple white space", n: 2) == []
+}
+
+test "case 4" {
+  assert select_words("Hello world", n: 4) == ["world"]
+}
+
+test "case 5" {
+  assert select_words("Uncle sam", n: 3) == ["Uncle"]
+}
+
+test "case 6" {
+  assert select_words("", n: 4) == []
+}
+
+test "case 7" {
+  assert select_words("a b c d e f", n: 1) == ["b", "c", "d", "f"]
+}

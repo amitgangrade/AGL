@@ -1,0 +1,11 @@
+use std.float
+use std.int
+use std.list
+
+fn mean_absolute_deviation(numbers: List[Float]) -> Float {
+  let n = int.to_float(list.len(numbers))
+  let total = list.fold(numbers, init: 0.0, f: fn(acc: Float, x: Float) -> Float { acc + x })
+  let mean = total / n
+  let devs = list.fold(numbers, init: 0.0, f: fn(acc: Float, x: Float) -> Float { acc + float.abs(x - mean) })
+  devs / n
+}

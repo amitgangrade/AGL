@@ -1,0 +1,15 @@
+test "case 1" {
+  assert get_max_triples(5) == 1
+}
+
+test "case 2" {
+  assert get_max_triples(6) == 4
+}
+
+test "case 3" {
+  assert get_max_triples(10) == 36
+}
+
+test "case 4" {
+  assert get_max_triples(100) == 53361
+}

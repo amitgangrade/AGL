@@ -1,0 +1,13 @@
+use std.float
+
+test "case 1" {
+  assert float.abs(triangle_area(5, h: 3) - 7.5) < 0.000001
+}
+
+test "case 2" {
+  assert float.abs(triangle_area(2, h: 2) - 2.0) < 0.000001
+}
+
+test "case 3" {
+  assert float.abs(triangle_area(10, h: 8) - 40.0) < 0.000001
+}

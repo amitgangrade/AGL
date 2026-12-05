@@ -1,0 +1,8 @@
+/// brackets is a string of "<" and ">".
+/// return True if every opening bracket has a corresponding closing bracket.
+///
+/// correct_bracketing("<") == false
+/// correct_bracketing("<>") == true
+/// correct_bracketing("<<><>>") == true
+/// correct_bracketing("><<>") == false
+fn correct_bracketing(brackets: Str) -> Bool

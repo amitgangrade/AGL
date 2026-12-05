@@ -1,0 +1,23 @@
+test "case 1" {
+  assert cycpattern_check("xyzw", b: "xyw") == false
+}
+
+test "case 2" {
+  assert cycpattern_check("yello", b: "ell") == true
+}
+
+test "case 3" {
+  assert cycpattern_check("whattup", b: "ptut") == false
+}
+
+test "case 4" {
+  assert cycpattern_check("efef", b: "fee") == true
+}
+
+test "case 5" {
+  assert cycpattern_check("abab", b: "aabb") == false
+}
+
+test "case 6" {
+  assert cycpattern_check("winemtt", b: "tinem") == true
+}

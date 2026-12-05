@@ -1,0 +1,15 @@
+test "case 1" {
+  assert count_distinct_characters("") == 0
+}
+
+test "case 2" {
+  assert count_distinct_characters("abcde") == 5
+}
+
+test "case 3" {
+  assert count_distinct_characters("aaaaAAAAaaaa") == 1
+}
+
+test "case 4" {
+  assert count_distinct_characters("Jerry jERRY JeRRRY") == 5
+}

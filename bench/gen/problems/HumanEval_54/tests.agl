@@ -1,0 +1,27 @@
+test "case 1" {
+  assert same_chars("eabcdzzzz", s1: "dddzzzzzzzddeddabc") == true
+}
+
+test "case 2" {
+  assert same_chars("abcd", s1: "dddddddabc") == true
+}
+
+test "case 3" {
+  assert same_chars("dddddddabc", s1: "abcd") == true
+}
+
+test "case 4" {
+  assert same_chars("eabcd", s1: "dddddddabc") == false
+}
+
+test "case 5" {
+  assert same_chars("abcd", s1: "dddddddabcf") == false
+}
+
+test "case 6" {
+  assert same_chars("eabcdzzzz", s1: "dddzzzzzzzddddabc") == false
+}
+
+test "case 7" {
+  assert same_chars("aabb", s1: "aaccc") == false
+}

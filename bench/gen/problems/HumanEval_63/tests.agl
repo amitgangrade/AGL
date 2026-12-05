@@ -1,0 +1,27 @@
+test "case 1" {
+  assert fibfib(2) == 1
+}
+
+test "case 2" {
+  assert fibfib(1) == 0
+}
+
+test "case 3" {
+  assert fibfib(5) == 4
+}
+
+test "case 4" {
+  assert fibfib(8) == 24
+}
+
+test "case 5" {
+  assert fibfib(10) == 81
+}
+
+test "case 6" {
+  assert fibfib(12) == 274
+}
+
+test "case 7" {
+  assert fibfib(14) == 927
+}

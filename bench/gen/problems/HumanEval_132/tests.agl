@@ -1,0 +1,55 @@
+test "case 1" {
+  assert is_nested("[[]]") == true
+}
+
+test "case 2" {
+  assert is_nested("[]]]]]]][[[[[]") == false
+}
+
+test "case 3" {
+  assert is_nested("[][]") == false
+}
+
+test "case 4" {
+  assert is_nested("[]") == false
+}
+
+test "case 5" {
+  assert is_nested("[[[[]]]]") == true
+}
+
+test "case 6" {
+  assert is_nested("[]]]]]]]]]]") == false
+}
+
+test "case 7" {
+  assert is_nested("[][][[]]") == true
+}
+
+test "case 8" {
+  assert is_nested("[[]") == false
+}
+
+test "case 9" {
+  assert is_nested("[]]") == false
+}
+
+test "case 10" {
+  assert is_nested("[[]][[") == true
+}
+
+test "case 11" {
+  assert is_nested("[[][]]") == true
+}
+
+test "case 12" {
+  assert is_nested("") == false
+}
+
+test "case 13" {
+  assert is_nested("[[[[[[[[") == false
+}
+
+test "case 14" {
+  assert is_nested("]]]]]]]]") == false
+}

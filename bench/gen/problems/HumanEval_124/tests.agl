@@ -1,0 +1,63 @@
+test "case 1" {
+  assert valid_date("03-11-2000") == true
+}
+
+test "case 2" {
+  assert valid_date("15-01-2012") == false
+}
+
+test "case 3" {
+  assert valid_date("04-0-2040") == false
+}
+
+test "case 4" {
+  assert valid_date("06-04-2020") == true
+}
+
+test "case 5" {
+  assert valid_date("01-01-2007") == true
+}
+
+test "case 6" {
+  assert valid_date("03-32-2011") == false
+}
+
+test "case 7" {
+  assert valid_date("") == false
+}
+
+test "case 8" {
+  assert valid_date("04-31-3000") == false
+}
+
+test "case 9" {
+  assert valid_date("06-06-2005") == true
+}
+
+test "case 10" {
+  assert valid_date("21-31-2000") == false
+}
+
+test "case 11" {
+  assert valid_date("04-12-2003") == true
+}
+
+test "case 12" {
+  assert valid_date("04122003") == false
+}
+
+test "case 13" {
+  assert valid_date("20030412") == false
+}
+
+test "case 14" {
+  assert valid_date("2003-04") == false
+}
+
+test "case 15" {
+  assert valid_date("2003-04-12") == false
+}
+
+test "case 16" {
+  assert valid_date("04-2003") == false
+}

@@ -1,0 +1,15 @@
+test "case 1" {
+  assert decimal_to_binary(0) == "db0db"
+}
+
+test "case 2" {
+  assert decimal_to_binary(32) == "db100000db"
+}
+
+test "case 3" {
+  assert decimal_to_binary(103) == "db1100111db"
+}
+
+test "case 4" {
+  assert decimal_to_binary(15) == "db1111db"
+}

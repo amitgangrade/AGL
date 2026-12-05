@@ -1,0 +1,51 @@
+test "case 1" {
+  assert simplify("1/5", n: "5/1") == true
+}
+
+test "case 2" {
+  assert simplify("1/6", n: "2/1") == false
+}
+
+test "case 3" {
+  assert simplify("5/1", n: "3/1") == true
+}
+
+test "case 4" {
+  assert simplify("7/10", n: "10/2") == false
+}
+
+test "case 5" {
+  assert simplify("2/10", n: "50/10") == true
+}
+
+test "case 6" {
+  assert simplify("7/2", n: "4/2") == true
+}
+
+test "case 7" {
+  assert simplify("11/6", n: "6/1") == true
+}
+
+test "case 8" {
+  assert simplify("2/3", n: "5/2") == false
+}
+
+test "case 9" {
+  assert simplify("5/2", n: "3/5") == false
+}
+
+test "case 10" {
+  assert simplify("2/4", n: "8/4") == true
+}
+
+test "case 11" {
+  assert simplify("2/4", n: "4/2") == true
+}
+
+test "case 12" {
+  assert simplify("1/5", n: "5/1") == true
+}
+
+test "case 13" {
+  assert simplify("1/5", n: "1/5") == false
+}

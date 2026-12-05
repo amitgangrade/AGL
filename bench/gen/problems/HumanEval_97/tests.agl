@@ -1,0 +1,31 @@
+test "case 1" {
+  assert multiply(148, b: 412) == 16
+}
+
+test "case 2" {
+  assert multiply(19, b: 28) == 72
+}
+
+test "case 3" {
+  assert multiply(2020, b: 1851) == 0
+}
+
+test "case 4" {
+  assert multiply(14, b: -15) == 20
+}
+
+test "case 5" {
+  assert multiply(76, b: 67) == 42
+}
+
+test "case 6" {
+  assert multiply(17, b: 27) == 49
+}
+
+test "case 7" {
+  assert multiply(0, b: 1) == 0
+}
+
+test "case 8" {
+  assert multiply(0, b: 0) == 0
+}

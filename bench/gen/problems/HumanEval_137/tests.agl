@@ -1,0 +1,17 @@
+use std.float
+
+test "case 1" {
+  assert float.abs(compare_one(1, b: 2.0) - 2.0) < 0.000001
+}
+
+test "case 2" {
+  assert float.abs(compare_one(1, b: 2.5) - 2.5) < 0.000001
+}
+
+test "case 3" {
+  assert float.abs(compare_one(2, b: 3.0) - 3.0) < 0.000001
+}
+
+test "case 4" {
+  assert float.abs(compare_one(5, b: 6.0) - 6.0) < 0.000001
+}

@@ -1,0 +1,27 @@
+test "case 1" {
+  assert count_upper("aBCdEf") == 1
+}
+
+test "case 2" {
+  assert count_upper("abcdefg") == 0
+}
+
+test "case 3" {
+  assert count_upper("dBBE") == 0
+}
+
+test "case 4" {
+  assert count_upper("B") == 0
+}
+
+test "case 5" {
+  assert count_upper("U") == 1
+}
+
+test "case 6" {
+  assert count_upper("") == 0
+}
+
+test "case 7" {
+  assert count_upper("EEEE") == 2
+}

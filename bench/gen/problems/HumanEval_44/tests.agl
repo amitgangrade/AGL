@@ -1,0 +1,23 @@
+test "case 1" {
+  assert change_base(8, base: 3) == "22"
+}
+
+test "case 2" {
+  assert change_base(9, base: 3) == "100"
+}
+
+test "case 3" {
+  assert change_base(234, base: 2) == "11101010"
+}
+
+test "case 4" {
+  assert change_base(16, base: 2) == "10000"
+}
+
+test "case 5" {
+  assert change_base(8, base: 2) == "1000"
+}
+
+test "case 6" {
+  assert change_base(7, base: 2) == "111"
+}

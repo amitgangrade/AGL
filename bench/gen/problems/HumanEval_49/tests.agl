@@ -1,0 +1,27 @@
+test "case 1" {
+  assert modp(3, p: 5) == 3
+}
+
+test "case 2" {
+  assert modp(1101, p: 101) == 2
+}
+
+test "case 3" {
+  assert modp(0, p: 101) == 1
+}
+
+test "case 4" {
+  assert modp(3, p: 11) == 8
+}
+
+test "case 5" {
+  assert modp(100, p: 101) == 1
+}
+
+test "case 6" {
+  assert modp(30, p: 5) == 4
+}
+
+test "case 7" {
+  assert modp(31, p: 5) == 3
+}

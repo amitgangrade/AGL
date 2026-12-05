@@ -1,0 +1,15 @@
+test "case 1" {
+  assert generate_integers(2, b: 10) == [2, 4, 6, 8]
+}
+
+test "case 2" {
+  assert generate_integers(10, b: 2) == [2, 4, 6, 8]
+}
+
+test "case 3" {
+  assert generate_integers(132, b: 2) == [2, 4, 6, 8]
+}
+
+test "case 4" {
+  assert generate_integers(17, b: 89) == []
+}

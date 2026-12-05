@@ -1,0 +1,19 @@
+test "case 1" {
+  assert sort_numbers("") == ""
+}
+
+test "case 2" {
+  assert sort_numbers("three") == "three"
+}
+
+test "case 3" {
+  assert sort_numbers("three five nine") == "three five nine"
+}
+
+test "case 4" {
+  assert sort_numbers("five zero four seven nine eight") == "zero four five seven eight nine"
+}
+
+test "case 5" {
+  assert sort_numbers("six five four three two one zero") == "zero one two three four five six"
+}

@@ -1,0 +1,39 @@
+test "case 1" {
+  assert is_simple_power(16, n: 2) == true
+}
+
+test "case 2" {
+  assert is_simple_power(143214, n: 16) == false
+}
+
+test "case 3" {
+  assert is_simple_power(4, n: 2) == true
+}
+
+test "case 4" {
+  assert is_simple_power(9, n: 3) == true
+}
+
+test "case 5" {
+  assert is_simple_power(16, n: 4) == true
+}
+
+test "case 6" {
+  assert is_simple_power(24, n: 2) == false
+}
+
+test "case 7" {
+  assert is_simple_power(128, n: 4) == false
+}
+
+test "case 8" {
+  assert is_simple_power(12, n: 6) == false
+}
+
+test "case 9" {
+  assert is_simple_power(1, n: 1) == true
+}
+
+test "case 10" {
+  assert is_simple_power(1, n: 12) == true
+}

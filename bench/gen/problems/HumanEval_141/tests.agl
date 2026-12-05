@@ -1,0 +1,103 @@
+test "case 1" {
+  assert file_name_check("example.txt") == "Yes"
+}
+
+test "case 2" {
+  assert file_name_check("1example.dll") == "No"
+}
+
+test "case 3" {
+  assert file_name_check("s1sdf3.asd") == "No"
+}
+
+test "case 4" {
+  assert file_name_check("K.dll") == "Yes"
+}
+
+test "case 5" {
+  assert file_name_check("MY16FILE3.exe") == "Yes"
+}
+
+test "case 6" {
+  assert file_name_check("His12FILE94.exe") == "No"
+}
+
+test "case 7" {
+  assert file_name_check("_Y.txt") == "No"
+}
+
+test "case 8" {
+  assert file_name_check("?aREYA.exe") == "No"
+}
+
+test "case 9" {
+  assert file_name_check("/this_is_valid.dll") == "No"
+}
+
+test "case 10" {
+  assert file_name_check("this_is_valid.wow") == "No"
+}
+
+test "case 11" {
+  assert file_name_check("this_is_valid.txt") == "Yes"
+}
+
+test "case 12" {
+  assert file_name_check("this_is_valid.txtexe") == "No"
+}
+
+test "case 13" {
+  assert file_name_check("#this2_i4s_5valid.ten") == "No"
+}
+
+test "case 14" {
+  assert file_name_check("@this1_is6_valid.exe") == "No"
+}
+
+test "case 15" {
+  assert file_name_check("this_is_12valid.6exe4.txt") == "No"
+}
+
+test "case 16" {
+  assert file_name_check("all.exe.txt") == "No"
+}
+
+test "case 17" {
+  assert file_name_check("I563_No.exe") == "Yes"
+}
+
+test "case 18" {
+  assert file_name_check("Is3youfault.txt") == "Yes"
+}
+
+test "case 19" {
+  assert file_name_check("no_one#knows.dll") == "Yes"
+}
+
+test "case 20" {
+  assert file_name_check("1I563_Yes3.exe") == "No"
+}
+
+test "case 21" {
+  assert file_name_check("I563_Yes3.txtt") == "No"
+}
+
+test "case 22" {
+  assert file_name_check("final..txt") == "No"
+}
+
+test "case 23" {
+  assert file_name_check("final132") == "No"
+}
+
+test "case 24" {
+  assert file_name_check("_f4indsartal132.") == "No"
+}
+
+test "case 25" {
+  assert file_name_check(".txt") == "No"
+}
+
+test "case 26" {
+  assert file_name_check("s.") == "No"
+}

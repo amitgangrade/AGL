@@ -1,0 +1,35 @@
+test "case 1" {
+  assert strongest_extension("Watashi", extensions: ["tEN", "niNE", "eIGHt8OKe"]) == "Watashi.eIGHt8OKe"
+}
+
+test "case 2" {
+  assert strongest_extension("Boku123", extensions: ["nani", "NazeDa", "YEs.WeCaNe", "32145tggg"]) == "Boku123.YEs.WeCaNe"
+}
+
+test "case 3" {
+  assert strongest_extension("__YESIMHERE", extensions: ["t", "eMptY", "nothing", "zeR00", "NuLl__", "123NoooneB321"]) == "__YESIMHERE.NuLl__"
+}
+
+test "case 4" {
+  assert strongest_extension("K", extensions: ["Ta", "TAR", "t234An", "cosSo"]) == "K.TAR"
+}
+
+test "case 5" {
+  assert strongest_extension("__HAHA", extensions: ["Tab", "123", "781345", "-_-"]) == "__HAHA.123"
+}
+
+test "case 6" {
+  assert strongest_extension("YameRore", extensions: ["HhAas", "okIWILL123", "WorkOut", "Fails", "-_-"]) == "YameRore.okIWILL123"
+}
+
+test "case 7" {
+  assert strongest_extension("finNNalLLly", extensions: ["Die", "NowW", "Wow", "WoW"]) == "finNNalLLly.WoW"
+}
+
+test "case 8" {
+  assert strongest_extension("_", extensions: ["Bb", "91245"]) == "_.Bb"
+}
+
+test "case 9" {
+  assert strongest_extension("Sp", extensions: ["671235", "Bb"]) == "Sp.671235"
+}

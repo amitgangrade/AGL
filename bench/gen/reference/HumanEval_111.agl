@@ -1,0 +1,28 @@
+use std.list
+use std.map
+use std.str
+
+fn histogram(test_value: Str) -> Map[Str, Int] {
+  var counts: Map[Str, Int] = map.new()
+  for w in str.split(test_value, sep: " ") {
+    if not str.is_empty(w) {
+      let seen = match map.get(counts, key: w) {
+        Some(c) => c
+        None => 0
+      }
+      counts = map.set(counts, key: w, value: seen + 1)
+    }
+  }
+  let best = list.fold(map.values(counts), init: 0, f: fn(acc: Int, c: Int) -> Int { if c > acc { c } else { acc } })
+  var out: Map[Str, Int] = map.new()
+  for k in map.keys(counts) {
+    let c = match map.get(counts, key: k) {
+      Some(v) => v
+      None => 0
+    }
+    if c == best {
+      out = map.set(out, key: k, value: c)
+    }
+  }
+  out
+}

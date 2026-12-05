@@ -1,0 +1,27 @@
+test "case 1" {
+  assert anti_shuffle("Hi") == "Hi"
+}
+
+test "case 2" {
+  assert anti_shuffle("hello") == "ehllo"
+}
+
+test "case 3" {
+  assert anti_shuffle("number") == "bemnru"
+}
+
+test "case 4" {
+  assert anti_shuffle("abcd") == "abcd"
+}
+
+test "case 5" {
+  assert anti_shuffle("Hello World!!!") == "Hello !!!Wdlor"
+}
+
+test "case 6" {
+  assert anti_shuffle("") == ""
+}
+
+test "case 7" {
+  assert anti_shuffle("Hi. My name is Mister Robot. How are you?") == ".Hi My aemn is Meirst .Rboot How aer ?ouy"
+}

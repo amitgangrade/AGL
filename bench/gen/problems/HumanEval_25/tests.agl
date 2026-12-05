@@ -1,0 +1,11 @@
+test "case 1" {
+  assert factorize(2) == [2]
+}
+
+test "case 2" {
+  assert factorize(4) == [2, 2]
+}
+
+test "case 3" {
+  assert factorize(8) == [2, 2, 2]
+}

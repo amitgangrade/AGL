@@ -1,0 +1,15 @@
+test "case 1" {
+  assert f(5) == [1, 2, 6, 24, 15]
+}
+
+test "case 2" {
+  assert f(7) == [1, 2, 6, 24, 15, 720, 28]
+}
+
+test "case 3" {
+  assert f(1) == [1]
+}
+
+test "case 4" {
+  assert f(3) == [1, 2, 6]
+}

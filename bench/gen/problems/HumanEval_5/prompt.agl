@@ -1,0 +1,4 @@
+/// Insert a number 'delimeter' between every two consecutive elements of input list `numbers'
+/// intersperse([], delimeter: 4) == []
+/// intersperse([1, 2, 3], delimeter: 4) == [1, 4, 2, 4, 3]
+fn intersperse(numbers: List[Int], delimeter: Int) -> List[Int]

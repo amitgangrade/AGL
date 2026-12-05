@@ -1,0 +1,47 @@
+test "case 1" {
+  assert correct_bracketing("<>")
+}
+
+test "case 2" {
+  assert correct_bracketing("<<><>>")
+}
+
+test "case 3" {
+  assert correct_bracketing("<><><<><>><>")
+}
+
+test "case 4" {
+  assert correct_bracketing("<><><<<><><>><>><<><><<>>>")
+}
+
+test "case 5" {
+  assert not correct_bracketing("<<<><>>>>")
+}
+
+test "case 6" {
+  assert not correct_bracketing("><<>")
+}
+
+test "case 7" {
+  assert not correct_bracketing("<")
+}
+
+test "case 8" {
+  assert not correct_bracketing("<<<<")
+}
+
+test "case 9" {
+  assert not correct_bracketing(">")
+}
+
+test "case 10" {
+  assert not correct_bracketing("<<>")
+}
+
+test "case 11" {
+  assert not correct_bracketing("<><><<><>><>><<>")
+}
+
+test "case 12" {
+  assert not correct_bracketing("<><><<><>><>>><>")
+}

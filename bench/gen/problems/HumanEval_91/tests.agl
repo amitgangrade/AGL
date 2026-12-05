@@ -1,0 +1,23 @@
+test "case 1" {
+  assert is_bored("Hello world") == 0
+}
+
+test "case 2" {
+  assert is_bored("Is the sky blue?") == 0
+}
+
+test "case 3" {
+  assert is_bored("I love It !") == 1
+}
+
+test "case 4" {
+  assert is_bored("bIt") == 0
+}
+
+test "case 5" {
+  assert is_bored("I feel good today. I will be productive. will kill It") == 2
+}
+
+test "case 6" {
+  assert is_bored("You and I are going for a walk") == 0
+}

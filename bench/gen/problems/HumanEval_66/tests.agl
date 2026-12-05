@@ -1,0 +1,31 @@
+test "case 1" {
+  assert digit_sum("") == 0
+}
+
+test "case 2" {
+  assert digit_sum("abAB") == 131
+}
+
+test "case 3" {
+  assert digit_sum("abcCd") == 67
+}
+
+test "case 4" {
+  assert digit_sum("helloE") == 69
+}
+
+test "case 5" {
+  assert digit_sum("woArBld") == 131
+}
+
+test "case 6" {
+  assert digit_sum("aAaaaXa") == 153
+}
+
+test "case 7" {
+  assert digit_sum(" How are yOu?") == 151
+}
+
+test "case 8" {
+  assert digit_sum("You arE Very Smart") == 327
+}

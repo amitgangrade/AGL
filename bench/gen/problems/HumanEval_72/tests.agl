@@ -1,0 +1,23 @@
+test "case 1" {
+  assert will_it_fly([3, 2, 3], w: 9) == true
+}
+
+test "case 2" {
+  assert will_it_fly([1, 2], w: 5) == false
+}
+
+test "case 3" {
+  assert will_it_fly([3], w: 5) == true
+}
+
+test "case 4" {
+  assert will_it_fly([3, 2, 3], w: 1) == false
+}
+
+test "case 5" {
+  assert will_it_fly([1, 2, 3], w: 6) == false
+}
+
+test "case 6" {
+  assert will_it_fly([5], w: 5) == true
+}

@@ -1,0 +1,31 @@
+test "case 1" {
+  assert iscube(1) == true
+}
+
+test "case 2" {
+  assert iscube(2) == false
+}
+
+test "case 3" {
+  assert iscube(-1) == true
+}
+
+test "case 4" {
+  assert iscube(64) == true
+}
+
+test "case 5" {
+  assert iscube(180) == false
+}
+
+test "case 6" {
+  assert iscube(1000) == true
+}
+
+test "case 7" {
+  assert iscube(0) == true
+}
+
+test "case 8" {
+  assert iscube(1729) == false
+}

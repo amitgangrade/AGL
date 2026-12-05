@@ -1,0 +1,15 @@
+test "case 1" {
+  assert fib4(5) == 4
+}
+
+test "case 2" {
+  assert fib4(8) == 28
+}
+
+test "case 3" {
+  assert fib4(10) == 104
+}
+
+test "case 4" {
+  assert fib4(12) == 386
+}
