@@ -898,6 +898,46 @@ impl<'p> Interp<'p> {
                 }
                 s!(as_str(&a[0]).repeat(n as usize))
             }
+            ("str", "char_code") => match as_str(&a[0]).chars().next() {
+                Some(c) => Value::Int(c as i64),
+                None => return Err(self.panic("R0107", "str.char_code: empty string", span)),
+            },
+            ("str", "from_char_code") => match u32::try_from(as_int(&a[0])).ok().and_then(char::from_u32) {
+                Some(c) => s!(c.to_string()),
+                None => return Err(self.panic("R0107", format!("str.from_char_code: invalid code point {}", as_int(&a[0])), span)),
+            },
+            ("str", "is_digit") => {
+                let t = as_str(&a[0]);
+                Value::Bool(!t.is_empty() && t.chars().all(|c| c.is_ascii_digit()))
+            }
+            ("str", "is_alpha") => {
+                let t = as_str(&a[0]);
+                Value::Bool(!t.is_empty() && t.chars().all(|c| c.is_alphabetic()))
+            }
+            ("str", "is_upper") => {
+                let t = as_str(&a[0]);
+                Value::Bool(t.chars().any(|c| c.is_uppercase()) && !t.chars().any(|c| c.is_lowercase()))
+            }
+            ("str", "is_lower") => {
+                let t = as_str(&a[0]);
+                Value::Bool(t.chars().any(|c| c.is_lowercase()) && !t.chars().any(|c| c.is_uppercase()))
+            }
+            ("int", "div_floor") | ("int", "mod_floor") => {
+                let (x, y) = (as_int(&a[0]), as_int(&a[1]));
+                if y == 0 {
+                    return Err(self.panic("R0102", "division by zero", span));
+                }
+                let (q, r) = match (x.checked_div(y), x.checked_rem(y)) {
+                    (Some(q), Some(r)) => (q, r),
+                    _ => return Err(self.panic("R0101", format!("integer overflow in int.{}", b.name), span)),
+                };
+                let adjust = r != 0 && ((r < 0) != (y < 0));
+                if b.name == "div_floor" {
+                    Value::Int(if adjust { q - 1 } else { q })
+                } else {
+                    Value::Int(if adjust { r + y } else { r })
+                }
+            }
             ("int", "to_str") => s!(as_int(&a[0]).to_string()),
             ("int", "parse") => {
                 let r = as_str(&a[0]).trim().parse::<i64>().ok().map(Value::Int);

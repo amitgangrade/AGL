@@ -1,0 +1,44 @@
+/// Character and floor-division helpers from the standard library.
+module main
+
+use std.io
+use std.int
+use std.str
+
+/// Shift a lower-case letter by `k` places, wrapping around the alphabet.
+fn rotate(c: Str, k: Int) -> Str {
+  let base = str.char_code("a")
+  str.from_char_code(base + int.mod_floor(str.char_code(c) - base + k, by: 26))
+}
+
+fn main() -> Unit with io {
+  io.print("{rotate("y", k: 3)} {int.div_floor(-7, by: 2)} {int.mod_floor(-7, by: 2)}")
+}
+
+test "char codes round trip" {
+  assert str.char_code("A") == 65
+  assert str.from_char_code(97) == "a"
+  assert rotate("a", k: -1) == "z"
+}
+
+test "character classes" {
+  assert str.is_digit("0123")
+  assert not str.is_digit("12a")
+  assert not str.is_digit("")
+  assert str.is_alpha("abcXYZ")
+  assert not str.is_alpha("ab1")
+  assert str.is_upper("AB1")
+  assert not str.is_upper("Ab")
+  assert not str.is_upper("12")
+  assert str.is_lower("ab1")
+  assert not str.is_lower("aB")
+}
+
+test "floor division differs from truncation" {
+  assert -7 / 2 == -3
+  assert int.div_floor(-7, by: 2) == -4
+  assert int.mod_floor(-7, by: 2) == 1
+  assert int.mod_floor(7, by: -2) == -1
+  assert int.div_floor(7, by: 2) == 3
+  assert int.mod_floor(6, by: 3) == 0
+}

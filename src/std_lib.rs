@@ -71,6 +71,12 @@ pub static BUILTINS: &[BuiltinDef] = &[
     b!("str", "chars", "fn chars(s: Str) -> List[Str]", "Each character as a one-character string."),
     b!("str", "replace", "fn replace(s: Str, from: Str, to: Str) -> Str", "Replace every occurrence of `from` with `to`."),
     b!("str", "repeat", "fn repeat(s: Str, times: Int) -> Str", "`s` repeated `times` times."),
+    b!("str", "char_code", "fn char_code(c: Str) -> Int", "Unicode code point of the first character of `c` (panics on the empty string)."),
+    b!("str", "from_char_code", "fn from_char_code(code: Int) -> Str", "The one-character string with the given Unicode code point (panics when invalid)."),
+    b!("str", "is_digit", "fn is_digit(s: Str) -> Bool", "True when `s` is non-empty and every character is an ASCII digit 0-9."),
+    b!("str", "is_alpha", "fn is_alpha(s: Str) -> Bool", "True when `s` is non-empty and every character is a letter."),
+    b!("str", "is_upper", "fn is_upper(s: Str) -> Bool", "True when `s` has at least one letter and no lower-case letter."),
+    b!("str", "is_lower", "fn is_lower(s: Str) -> Bool", "True when `s` has at least one letter and no upper-case letter."),
     // int
     b!("int", "to_str", "fn to_str(n: Int) -> Str", "Decimal representation."),
     b!("int", "parse", "fn parse(s: Str) -> Option[Int]", "Parse a decimal integer (surrounding whitespace allowed)."),
@@ -78,6 +84,8 @@ pub static BUILTINS: &[BuiltinDef] = &[
     b!("int", "abs", "fn abs(n: Int) -> Int", "Absolute value."),
     b!("int", "min", "fn min(a: Int, other: Int) -> Int", "Smaller of two values."),
     b!("int", "max", "fn max(a: Int, other: Int) -> Int", "Larger of two values."),
+    b!("int", "div_floor", "fn div_floor(a: Int, by: Int) -> Int", "Division rounded toward negative infinity (Python `//`). Panics when `by` is 0."),
+    b!("int", "mod_floor", "fn mod_floor(a: Int, by: Int) -> Int", "Remainder with the sign of `by` (Python `%`); always `a == div_floor * by + mod_floor`. Panics when `by` is 0."),
     b!("int", "pow", "fn pow(base: Int, exp: Int) -> Int", "`base` raised to `exp` (exp >= 0; panics on overflow)."),
     // float
     b!("float", "to_str", "fn to_str(x: Float) -> Str", "Shortest round-trip representation."),
