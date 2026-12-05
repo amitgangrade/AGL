@@ -80,3 +80,38 @@ functions (51 of 55 diagnostics). That rule now accounts for most of AGL's
 remaining gap. Whether labels earn their cost is the question the
 `--relax=labels` ablation answers, ideally on the maintenance benchmark,
 where labels are meant to pay off.
+
+## Hard maintenance benchmark (300 modules, 6 hubs)
+
+`bench/hard.sh`: each change reaches 13–28 modules (renames and signature
+changes), 13 modules of `match`es (new variant) or 44–53 functions (added
+effect). Claude Haiku 5.5, 10 tasks per condition.
+
+| Condition | Success | Tokens | vs plain | Turns | Tool calls | Wall time |
+|---|---|---|---|---|---|---|
+| plain | 10/10 | 3.33M | | 86 | 419 | 392s |
+| tools | 10/10 | 1.97M | −41% | 73 | 379 | 279s |
+| edit | 10/10 | **0.91M** | **−73%** | 58 | 178 | 182s |
+
+Tokens per task, by kind:
+
+| Kind | plain | tools | edit | plain ÷ edit |
+|---|---|---|---|---|
+| rename_fn | 599k | 142k | 42k | 14× |
+| add_effect | 642k | 466k | 90k | 7× |
+| add_variant | 223k | 204k | 126k | 1.8× |
+| change_signature | 180k | 150k | 170k | 1.1× |
+| fix_bug | 24k | 25k | 28k | 1× |
+
+* **Success stays at 100% even without AGL's tools.** The checker reports
+  every place a wide change breaks (each unrenamed caller, each
+  non-exhaustive `match`, each missing `with io`), so an agent that keeps
+  running `agl check` until it is clean cannot miss a site. On these
+  tasks, success measures the language as much as the agent.
+* **The tools decide the cost.** Semantic edits cut tokens by 73% overall:
+  14× on renames (`agl_rename`) and 7× on effects (`agl_fix` applies the
+  checker's `with io` fixes). Signature changes gain little, because no
+  tool adds an argument at every call site yet.
+* Without hubs, a change reached 3 modules and the edit condition saved
+  13%. The savings grow with the width of the change, which is the scaling
+  claim the design makes.
