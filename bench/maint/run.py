@@ -129,7 +129,13 @@ def base_tools(env: Env) -> list:
         return env.agl(["check", "main.agl"])
 
     def agl_test(_):
-        return env.agl(["test", "main.agl"])
+        # Passing tests are left out, so failures and the summary line stay within the output cap.
+        out, is_err = env.agl(["test", "main.agl"], cap=10**9)
+        kept = [l for l in out.splitlines() if not (l.startswith("test ") and l.endswith(" ... ok"))]
+        out = "\n".join(kept)
+        if len(out) > OUT_CAP:
+            out = out[:OUT_CAP] + f"\n... (truncated, {len(out) - OUT_CAP} more characters)"
+        return out or "(no output)", is_err
 
     return [
         Tool("list_files", "List the .agl files of the project with their line counts.", {"type": "object", "properties": {}}, list_files),
