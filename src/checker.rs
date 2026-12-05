@@ -306,8 +306,16 @@ pub struct Checker<'p> {
     std_mode: bool,
 }
 
+/// Process-wide rule ablations, set once from `--relax=...` so every command
+/// (check, test, edits, the MCP server) checks under the same rules.
+static DEFAULT_OPTIONS: std::sync::OnceLock<Options> = std::sync::OnceLock::new();
+
+pub fn set_default_options(o: Options) {
+    let _ = DEFAULT_OPTIONS.set(o);
+}
+
 pub fn check(prog: &Program) -> (Checked, Vec<Diag>) {
-    check_with(prog, Options::default())
+    check_with(prog, DEFAULT_OPTIONS.get().copied().unwrap_or_default())
 }
 
 pub fn check_with(prog: &Program, opts: Options) -> (Checked, Vec<Diag>) {

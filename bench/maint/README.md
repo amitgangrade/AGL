@@ -55,14 +55,21 @@ python3 bench/maint/run.py --tasks /tmp/tasks --condition tools --model claude-o
     [--max-tokens-per-task 1500000] [--jobs 4] [--save-transcripts]
 python3 bench/maint/run.py --self-test      # offline, no API key
 ```
-Tools: `list_files`, `read_file`, `write_file`, `replace_in_file` (fails unless `old` matches exactly once),
-`agl_check`, `agl_test` (always); `agl_sig`, `agl_context` under `--condition tools`. The system prompt
-is the language card (`agl card`) plus short instructions. `--agl-flags` is appended to every `agl check` and
-`agl test` call (also used by the verifier). Output: `bench/results/maint-<condition>-<model>-<ts>.{jsonl,json,md}`.
+Conditions (the tools the agent gets):
+
+| Condition | Tools |
+|---|---|
+| `plain` | `list_files`, `read_file`, `write_file`, `replace_in_file` (fails unless `old` matches exactly once), `agl_check`, `agl_test` |
+| `tools` (default) | `plain` + `agl_sig`, `agl_context` |
+| `edit` | `tools` + structural edits by definition name: `agl_users`, `agl_replace_definition`, `agl_add_definition`, `agl_delete_definition`, `agl_rename`, `agl_fix` |
+
+The system prompt is the language card (`agl card`) plus short instructions. `--agl-flags` is appended to
+every `agl` call, the agent's tools and the verifier alike, so `--agl-flags "--relax=labels"` runs the whole
+task under the ablated rule. An edit tool that refuses an edit (exit code 3) counts as an edit failure, like a
+`replace_in_file` whose `old` text does not match. Output: `bench/results/maint-<condition>-<model>-<ts>.{jsonl,json,md}`.
 
 New conditions plug in through `CONDITIONS` (name -> extra tool names) and `EXTRA_TOOL_FACTORIES`
-(functions `Env -> {name: Tool}`) in `run.py`; e.g. an MCP-backed `replace_definition` / `rename` tool is one
-more factory plus a condition entry. Ablation flags need no code change.
+(functions `Env -> {name: Tool}`) in `run.py`. Ablation flags need no code change.
 
 ## Outcomes
 

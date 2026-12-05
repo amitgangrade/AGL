@@ -33,8 +33,9 @@ from lib.llm import DEFAULT_EFFORT, DEFAULT_MODEL, Model, ScriptedBackend, Tool 
 
 RESULTS = HERE.parent / "results"
 OUT_CAP = 8000          # characters of tool output returned to the model
-READ_TOOLS = {"list_files", "read_file", "agl_sig", "agl_context"}
-EDIT_TOOLS = {"write_file", "replace_in_file"}
+READ_TOOLS = {"list_files", "read_file", "agl_sig", "agl_context", "agl_users"}
+EDIT_TOOLS = {"write_file", "replace_in_file", "agl_replace_definition", "agl_add_definition",
+              "agl_delete_definition", "agl_rename", "agl_fix"}
 
 INSTRUCTIONS = """You are a software engineer maintaining an existing AGL codebase. The project root is the
 working directory; the entry file is main.agl and every module `a.b.c` lives in a/b/c.agl.
@@ -46,6 +47,12 @@ project checks and tests clean, reply with a short summary and make no further t
 TOOL_HINTS = {
     "agl_sig": "agl_sig(path) prints the public interface of one module file (signatures and docs, no bodies).",
     "agl_context": "agl_context(path, name) prints one definition, the signatures it depends on and every place that uses it.",
+    "agl_users": "agl_users(name) lists every reference to a definition across the project (name like billing.tax.rate).",
+    "agl_replace_definition": "agl_replace_definition(name, source) replaces one whole definition (with its /// docs) by name, then re-checks the project.",
+    "agl_add_definition": "agl_add_definition(module, source, after?) adds a definition to a module, then re-checks the project.",
+    "agl_delete_definition": "agl_delete_definition(name) deletes a definition, then re-checks the project.",
+    "agl_rename": "agl_rename(name, new_name) renames a function, type, enum or variant and every reference to it, imports included.",
+    "agl_fix": "agl_fix() applies every machine-applicable fix the checker suggests, then re-checks.",
 }
 
 
@@ -66,12 +73,14 @@ class Env:
             raise ValueError(f"path `{rel}` is outside the project")
         return p
 
-    def agl(self, args: list, cap: int = OUT_CAP) -> tuple:
-        r = agl.run([*args], cwd=self.root, timeout=120)
+    def agl(self, args: list, cap: int = OUT_CAP, stdin: str | None = None, error_codes: tuple = ()) -> tuple:
+        """Run agl with the condition's flags. `error_codes` are exit codes reported as tool errors
+        (the edit commands exit 3 when they refuse an edit)."""
+        r = agl.run([*args, *self.flags], cwd=self.root, timeout=120, stdin=stdin)
         out = (r.stdout + r.stderr).strip()
         if len(out) > cap:
             out = out[:cap] + f"\n... (truncated, {len(out) - cap} more characters)"
-        return out or "(no output)", False
+        return out or "(no output)", r.code in error_codes
 
 
 def _schema(**props) -> dict:
@@ -153,13 +162,60 @@ def agl_tool_factories(env: Env) -> dict:
     }
 
 
+def edit_tool_factories(env: Env) -> dict:
+    """Structural edits by definition name (`agl edit`, `agl rename`, `agl fix`, `agl users`).
+    Names are resolved from main.agl, which imports every module, so `a.b.name` works everywhere."""
+    def obj(required: list, **props) -> dict:
+        return {"type": "object", "properties": {k: {"type": "string", "description": d} for k, d in props.items()},
+                "required": required}
+
+    def call(args: list, stdin: str | None = None) -> tuple:
+        return env.agl(args, stdin=stdin, error_codes=(3,))
+
+    def guard(f):
+        def run(i):
+            try:
+                return f(i)
+            except KeyError as e:
+                return f"error: missing input {e}", True
+        return run
+
+    return {
+        "agl_users": Tool("agl_users", "List every reference to a definition across the project.",
+                          obj(["name"], name="Qualified definition name, e.g. billing.tax.rate"),
+                          guard(lambda i: call(["users", "main.agl", i["name"]]))),
+        "agl_replace_definition": Tool(
+            "agl_replace_definition", "Replace one whole definition (including its /// docs) by name with new source, then re-check the project and report diagnostics.",
+            obj(["name", "source"], name="Qualified definition name, e.g. billing.tax.rate", source="The complete new definition"),
+            guard(lambda i: call(["edit", "replace", "main.agl", i["name"], "--with", "-"], stdin=i["source"]))),
+        "agl_add_definition": Tool(
+            "agl_add_definition", "Add a new definition to a module (at the end, or after a named definition), then re-check.",
+            obj(["module", "source"], module="Dotted module name, e.g. billing.tax", source="The complete new definition",
+                after="Optional: name of the definition to insert after"),
+            guard(lambda i: call(["edit", "add", "main.agl", "--with", "-", "--module", i["module"],
+                                  *(["--after", i["after"]] if i.get("after") else [])], stdin=i["source"]))),
+        "agl_delete_definition": Tool(
+            "agl_delete_definition", "Delete a definition (and its /// docs) by name, then re-check.",
+            obj(["name"], name="Qualified definition name"),
+            guard(lambda i: call(["edit", "delete", "main.agl", i["name"]]))),
+        "agl_rename": Tool(
+            "agl_rename", "Rename a function, type, enum or variant and update every reference across the project, imports included.",
+            obj(["name", "new_name"], name="Qualified definition name (Enum.Variant for a variant)", new_name="The new name (not qualified)"),
+            guard(lambda i: call(["rename", "main.agl", i["name"], i["new_name"]]))),
+        "agl_fix": Tool("agl_fix", "Apply every machine-applicable fix the checker suggests, then re-check.",
+                        {"type": "object", "properties": {}}, lambda i: call(["fix", "main.agl"])),
+    }
+
+
 # A condition is the list of extra tool names added on top of the base tools. New conditions
 # (structural-edit tools from an MCP server, ablation flags via --agl-flags) register here.
 CONDITIONS: dict = {
     "plain": [],
     "tools": ["agl_sig", "agl_context"],
+    "edit": ["agl_sig", "agl_context", "agl_users", "agl_replace_definition", "agl_add_definition",
+             "agl_delete_definition", "agl_rename", "agl_fix"],
 }
-EXTRA_TOOL_FACTORIES = [agl_tool_factories]   # each: Env -> {name: Tool}
+EXTRA_TOOL_FACTORIES = [agl_tool_factories, edit_tool_factories]   # each: Env -> {name: Tool}
 
 
 def tools_for(condition: str, env: Env) -> list:
@@ -367,6 +423,25 @@ def self_test() -> int:
             assert ("agl_context" in offered) == (condition == "tools"), offered
             assert "AGL language card" in be.requests[0]["system"] and "Standard library" in be.requests[0]["system"]
             print(f"  outcome={row['outcome']} turns={row['turns']} calls={row['tool_calls']}")
+        print("== scripted agent using structural edits, condition=edit")
+        meta = json.loads((task / "verify.json").read_text())["meta"]
+        qual = f"{meta['module']}.{meta['old']}"
+        be = ScriptedBackend([
+            _resp(_tu("agl_rename", {"name": qual, "new_name": "Bad-Name"})),     # refused: exit 3
+            _resp(_tu("agl_rename", {"name": qual, "new_name": meta["new"]})),
+            _resp(_tu("agl_check", {})),
+            _say("Renamed."),
+        ])
+        row = run_task(task, Model("scripted", None, backend=be), "edit", [], 40, None)
+        assert row["outcome"] == "success", row
+        assert row["tool_calls"]["agl_rename"] == 2 and row["edit_failures"] == 1, row
+        offered = {t["name"] for t in be.requests[0]["tools"]}
+        assert {"agl_rename", "agl_replace_definition", "agl_users"} <= offered, offered
+        print(f"  outcome={row['outcome']} calls={row['tool_calls']} edit_failures={row['edit_failures']}")
+        print("== ablation flags reach the agent's own agl calls")
+        env = Env(tmp, ["--relax=bogus"])
+        out, _ = {t.name: t for t in base_tools(env)}["agl_check"].run({})
+        assert "unknown rule" in out, out
         print("== scripted partial agent (edits the definition only, claims done)")
         be = ScriptedBackend(_scripted_solver(task, False, "tools"))
         row = run_task(task, Model("scripted", None, backend=be), "tools", [], 40, None)
@@ -416,7 +491,7 @@ def main(argv=None) -> int:
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--effort", default=DEFAULT_EFFORT)
     ap.add_argument("--limit", type=int, default=0)
-    ap.add_argument("--agl-flags", default="", help="extra flags passed to every agl check/test/sig/context call")
+    ap.add_argument("--agl-flags", default="", help="extra flags passed to every agl call (the agent's tools and the verifier)")
     ap.add_argument("--max-turns", type=int, default=60)
     ap.add_argument("--max-tokens-per-task", type=int, default=1_500_000)
     ap.add_argument("--jobs", type=int, default=1)

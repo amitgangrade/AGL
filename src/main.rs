@@ -26,9 +26,8 @@ use loader::Program;
 use std::path::Path;
 use std::sync::OnceLock;
 
-/// Global flags that change checking: `--relax=...` rule ablations and
-/// `--no-fixes`. Set once in `real_main`, read by `compile`/`print_diags`.
-static RELAX: OnceLock<checker::Options> = OnceLock::new();
+/// `--no-fixes` (evaluation flag): set once in `real_main`, read by `print_diags`.
+/// `--relax=...` is stored by `checker::set_default_options`.
 static NO_FIXES: OnceLock<bool> = OnceLock::new();
 
 const CARD: &str = include_str!("../docs/LANGUAGE_CARD.md");
@@ -46,7 +45,7 @@ USAGE:
   agl users | effects | edit | rename | fix | hash | mcp   agent tooling (`agl help-agent`)
 
 --json prints one JSON object per line (diagnostics, test results, summary).
-Evaluation flags (check, run, test): --relax=labels,methods,shadowing,naming,effects
+Evaluation flags (every command, mcp included): --relax=labels,methods,shadowing,naming,effects
 switches the named rules off; --no-fixes omits suggested fixes from diagnostics.
 Exit codes: 0 success, 1 compile errors, 2 runtime failure or failing tests.";
 
@@ -87,7 +86,7 @@ fn compile(path: &str, json: bool) -> Result<(Program, Checked), i32> {
         }
     };
     let ck = if diags.is_empty() {
-        let (ck, d) = checker::check_with(&prog, RELAX.get().copied().unwrap_or_default());
+        let (ck, d) = checker::check(&prog);
         diags.extend(d);
         ck
     } else {
@@ -111,9 +110,7 @@ fn real_main(args: Vec<String>) -> i32 {
     let _ = NO_FIXES.set(args.iter().any(|a| a == "--no-fixes"));
     if let Some(list) = args.iter().find_map(|a| a.strip_prefix("--relax=")) {
         match checker::Options::parse(list) {
-            Ok(o) => {
-                let _ = RELAX.set(o);
-            }
+            Ok(o) => checker::set_default_options(o),
             Err(e) => {
                 eprintln!("error: {}", e);
                 return 1;
