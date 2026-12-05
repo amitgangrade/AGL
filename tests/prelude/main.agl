@@ -1,0 +1,16 @@
+module main
+use std.io
+
+fn total(xs: List[Int]) -> Int {
+  var n = 0
+  for x in xs { n = n + int.abs(x) }
+  n + list.len(xs) + str.len(str.slice("hello", start: 1, end: 3))
+}
+
+fn main() -> Unit with io {
+  io.print("{total([1, -2])}")
+}
+
+test "prelude modules need no use" {
+  assert total([1, -2]) == 7
+}

@@ -166,6 +166,9 @@ enum ModTarget {
     Std(&'static str),
 }
 
+/// Standard modules usable without `use`: the pure core.
+pub const PRELUDE: &[&str] = &["list", "str", "int", "float", "map"];
+
 #[derive(Clone, Copy, Debug)]
 enum Binding {
     Item(ItemRef),
@@ -248,6 +251,8 @@ const VALUE_SYNONYMS: &[(&str, &str, &str)] = &[
     ("console", "io.print", "use `io.print(text)` from `std.io`"),
     ("len", "list.len", "AGL has no global `len`; use `list.len(xs)`, `str.len(s)` or `map.len(m)`"),
     ("null", "None", "AGL has no null; use `Option[T]` with `None` / `Some(x)`"),
+    ("True", "true", "Bool literals are lower case: `true` and `false`"),
+    ("False", "false", "Bool literals are lower case: `true` and `false`"),
     ("nil", "None", "AGL has no null; use `Option[T]` with `None` / `Some(x)`"),
     ("self", "", "AGL has no methods or `self`; write a function taking the value as its first parameter"),
     ("this", "", "AGL has no methods or `this`; write a function taking the value as its first parameter"),
@@ -449,6 +454,14 @@ impl<'p> Checker<'p> {
                             }
                         }
                     }
+                }
+            }
+            // The prelude: pure core modules are in scope without `use`. Modules
+            // that carry an effect (io, fs, net, time, rand, env) must still be
+            // imported, so a file's `use` lines list its capabilities.
+            for m in PRELUDE {
+                if let Some(s) = std_lib::module_static(m) {
+                    scope.entry(m.to_string()).or_insert(Binding::Module(ModTarget::Std(s)));
                 }
             }
             self.scopes.push(scope);

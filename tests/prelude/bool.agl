@@ -1,0 +1,5 @@
+module bool
+
+fn f() -> Bool {
+  True
+}

@@ -39,6 +39,12 @@ summary see [LANGUAGE_CARD.md](LANGUAGE_CARD.md).
   - `use a.b.{x, Y}` imports the named public items directly.
   - `use std.NAME` imports a standard library module (`io`, `list`, `str`, `int`,
     `float`, `map`, `fs`, `time`, `rand`, `env`, `debug`).
+  - The prelude: the pure core modules `list`, `str`, `int`, `float` and `map` are
+    in scope in every module without `use` (importing them is allowed but
+    redundant). Modules with effects (`io`, `fs`, `net`, `time`, `rand`, `env`)
+    and `debug` must be imported, so a module's `use` lines list its
+    capabilities. A module-level item with a prelude name takes precedence; a
+    local may not reuse one (E0502).
 - The import graph between user modules must be acyclic (E0210).
 - Items are private to their module unless declared `pub` (E0208).
 - One name is bound once per module, whether it is an item, an imported item or a

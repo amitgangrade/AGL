@@ -12,6 +12,9 @@ use std.io                        // module import: call as io.print(...)
 use billing.tax.{Rate, apply}     // item import: call as apply(...)
 ```
 - `use` lines come first. Imports form a DAG (no cycles).
+- The pure core modules `list`, `str`, `int`, `float` and `map` are always in scope: call
+  `list.len(xs)` with no `use`. Modules with effects (`io`, `fs`, `net`, `time`, `rand`, `env`)
+  and `debug` must be imported. These module names cannot be used for locals.
 - Items are private unless marked `pub`.
 
 ## Types
@@ -76,12 +79,14 @@ Shape.Circle(center: p, radius: 2.0)      // variants are called like functions
 let f = fn(x: Int) -> Int { x * 2 }       // lambda: typed params and return
 f(3)                                      // lambdas and function values: positional only
 ```
-There are no methods. Write `list.len(xs)`, not `xs.len()`.
+This applies to your own functions too: `fn clamp(x: Int, lo: Int, hi: Int)` is called
+`clamp(v, lo: 0, hi: 9)`. There are no methods. Write `list.len(xs)`, not `xs.len()`.
 
 ## Statements and expressions
 ```
 let total = 0                  // immutable binding
 var count = 0                  // mutable local
+var out: List[Int] = []        // an empty collection needs its type written
 count = count + 1
 let p2 = p with { x: 1.0 }     // copy of record p with x changed
 if a > b { a } else { b }      // if is an expression
@@ -98,7 +103,7 @@ assert list.len(xs) == 3       // in tests and bodies; failure reports both side
 "x = {x}, total = {a + b}"     // interpolation; \{ for a literal brace
 ```
 Operators: `+ - * / %` (Int or Float, never mixed), `+` also joins Str, `== != < <= > >=`,
-`and or not`. Comparisons do not chain.
+`and or not`; `true`, `false`. Comparisons do not chain.
 Statements end at a newline (or `;`). Indentation is not significant.
 
 ## Tests
@@ -118,6 +123,7 @@ test "safe_div rejects zero" {
 
 ## Standard library (print any module with `agl sig std.NAME`)
 - `io`: `print`, `eprint`, `read_line`.
+- Ranges are `start`/`end`, half-open: `str.slice(s, start: 1, end: 3)`, `list.range(0, end: n)`.
 - `list`: `len`, `is_empty`, `push`, `get`, `set`, `first`, `last`, `concat`, `reverse`, `slice`, `contains`, `map`, `filter`, `fold`, `any`, `all`, `find`, `sort`, `sort_by`, `range`, `sum`.
 - `str`: `len`, `is_empty`, `split`, `join`, `contains`, `starts_with`, `ends_with`, `index_of`, `slice`, `trim`, `to_upper`, `to_lower`, `chars`, `replace`, `repeat`, `char_code`, `from_char_code`, `is_digit`, `is_alpha`, `is_upper`, `is_lower`.
 - `int`: `to_str`, `parse`, `to_float`, `abs`, `min`, `max`, `pow`, `div_floor`, `mod_floor` (floor semantics like Python `//` and `%`; `/` and `%` truncate).

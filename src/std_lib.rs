@@ -43,7 +43,7 @@ pub static BUILTINS: &[BuiltinDef] = &[
     b!("list", "last", "fn last[T](xs: List[T]) -> Option[T]", "Last element, or None."),
     b!("list", "concat", "fn concat[T](xs: List[T], other: List[T]) -> List[T]", "Elements of `xs` followed by elements of `other`."),
     b!("list", "reverse", "fn reverse[T](xs: List[T]) -> List[T]", "Elements in reverse order."),
-    b!("list", "slice", "fn slice[T](xs: List[T], from: Int, to: Int) -> List[T]", "Elements with index in [from, to), clamped to the list bounds."),
+    b!("list", "slice", "fn slice[T](xs: List[T], start: Int, end: Int) -> List[T]", "Elements with index in [start, end), clamped to the list bounds."),
     b!("list", "contains", "fn contains[T](xs: List[T], item: T) -> Bool", "True when some element equals `item`."),
     b!("list", "map", "fn map[T, U](xs: List[T], f: fn(T) -> U with any) -> List[U]", "Apply `f` to every element."),
     b!("list", "filter", "fn filter[T](xs: List[T], keep: fn(T) -> Bool with any) -> List[T]", "Elements for which `keep` returns true."),
@@ -53,7 +53,7 @@ pub static BUILTINS: &[BuiltinDef] = &[
     b!("list", "find", "fn find[T](xs: List[T], pred: fn(T) -> Bool with any) -> Option[T]", "First element for which `pred` holds."),
     b!("list", "sort", "fn sort[T](xs: List[T]) -> List[T]", "Sorted ascending. Elements must be Int, Float or Str."),
     b!("list", "sort_by", "fn sort_by[T](xs: List[T], key: fn(T) -> Int with any) -> List[T]", "Stable sort ascending by an Int key."),
-    b!("list", "range", "fn range(from: Int, to: Int) -> List[Int]", "The integers in [from, to)."),
+    b!("list", "range", "fn range(start: Int, end: Int) -> List[Int]", "The integers in [start, end)."),
     b!("list", "sum", "fn sum(xs: List[Int]) -> Int", "Sum of the elements (panics on overflow)."),
     // str
     b!("str", "len", "fn len(s: Str) -> Int", "Number of characters (Unicode scalar values)."),
@@ -64,7 +64,7 @@ pub static BUILTINS: &[BuiltinDef] = &[
     b!("str", "starts_with", "fn starts_with(s: Str, prefix: Str) -> Bool", "True when `s` begins with `prefix`."),
     b!("str", "ends_with", "fn ends_with(s: Str, suffix: Str) -> Bool", "True when `s` ends with `suffix`."),
     b!("str", "index_of", "fn index_of(s: Str, part: Str) -> Option[Int]", "Character index of the first occurrence of `part`."),
-    b!("str", "slice", "fn slice(s: Str, from: Int, to: Int) -> Str", "Characters with index in [from, to), clamped."),
+    b!("str", "slice", "fn slice(s: Str, start: Int, end: Int) -> Str", "Characters with index in [start, end), clamped."),
     b!("str", "trim", "fn trim(s: Str) -> Str", "Remove leading and trailing whitespace."),
     b!("str", "to_upper", "fn to_upper(s: Str) -> Str", "Upper-case copy."),
     b!("str", "to_lower", "fn to_lower(s: Str) -> Str", "Lower-case copy."),
@@ -113,7 +113,7 @@ pub static BUILTINS: &[BuiltinDef] = &[
     b!("fs", "write", "fn write(path: Str, content: Str) -> Result[Unit, Str] with fs", "Create or replace a file."),
     // time, rand, env
     b!("time", "now_ms", "fn now_ms() -> Int with time", "Milliseconds since the Unix epoch."),
-    b!("rand", "int", "fn int(from: Int, to: Int) -> Int with rand", "Uniform random integer in [from, to)."),
+    b!("rand", "int", "fn int(start: Int, end: Int) -> Int with rand", "Uniform random integer in [start, end)."),
     b!("env", "args", "fn args() -> List[Str] with env", "Program arguments passed after `--`."),
     // debug
     b!("debug", "panic", "fn panic(message: Str) -> Never", "Abort with a runtime error. Use for bugs, not for expected failures (return Result)."),
