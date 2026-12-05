@@ -127,4 +127,7 @@ test "safe_div rejects zero" {
 
 ## Toolchain (use `--json` for machine-readable output)
 `agl check F` · `agl run F` · `agl test F` · `agl sig F|std.M` · `agl context F name` · `agl explain CODE`
-Each diagnostic has a stable code, an exact location and, when the intent is clear, a `fix` you can apply directly.
+Each diagnostic has a stable code, an exact location and, when the intent is clear, a `fix` you can apply directly
+(`agl fix F` applies them all). Edit by name, not by line: `agl edit replace|add|delete F name --with SRC`,
+`agl rename F name new_name` (updates every reference). Query: `agl users F name`, `agl effects F fn`.
+All of this is also an MCP server: `agl mcp`.

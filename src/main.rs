@@ -3,14 +3,20 @@
 // Several AST fields (spans, field docs) are kept for tooling not yet written.
 #![allow(dead_code)]
 
+mod agent;
 mod ast;
 mod checker;
 mod diag;
+mod edit;
 mod errors;
+mod index;
 mod interp;
+mod json;
 mod lexer;
 mod loader;
+mod mcp;
 mod parser;
+mod sink;
 mod std_lib;
 mod tools;
 
@@ -37,6 +43,7 @@ USAGE:
   agl context <file.agl> <function>      print a context pack for editing one item
   agl explain <CODE>                     explain a diagnostic code (e.g. E0401)
   agl card                               print the compact language reference
+  agl users | effects | edit | rename | fix | hash | mcp   agent tooling (`agl help-agent`)
 
 --json prints one JSON object per line (diagnostics, test results, summary).
 Evaluation flags (check, run, test): --relax=labels,methods,shadowing,naming,effects
@@ -261,6 +268,11 @@ fn real_main(args: Vec<String>) -> i32 {
         },
         ("card", _) => {
             print!("{}", CARD);
+            0
+        }
+        ("users", _) | ("effects", _) | ("edit", _) | ("rename", _) | ("fix", _) | ("hash", _) | ("mcp", _) => agent::cli(&args),
+        ("help-agent", _) => {
+            println!("{}", agent::USAGE);
             0
         }
         ("version", _) | ("--version", _) => {

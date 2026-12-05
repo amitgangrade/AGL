@@ -74,6 +74,33 @@ pub enum Dep {
     Builtin(usize),
 }
 
+/// What kind of syntax a recorded item reference is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RefKind {
+    /// A name in a `use a.b.{x}` list.
+    Import,
+    /// A type name in a signature, body, type annotation or record literal.
+    Type,
+    /// A function used by name (called or passed as a value).
+    Value,
+    /// An enum variant in a constructor or a pattern (the enum is the item).
+    Variant,
+}
+
+/// One resolved reference to a top-level item, recorded for agent tooling
+/// (`agl users`, `agl rename`, `agl effects`).
+#[derive(Clone, Debug)]
+pub struct ItemUse {
+    /// The path segment that names the item, e.g. `Shape` in `geo.Shape.Circle`.
+    pub span: Span,
+    pub item: ItemRef,
+    /// For variant references: the variant index and the span of its segment.
+    pub variant: Option<(usize, Span)>,
+    /// The item whose source contains the reference (`None` in `use` lists).
+    pub from: Option<ItemRef>,
+    pub kind: RefKind,
+}
+
 #[derive(Clone, Debug)]
 pub struct FnSig {
     pub generics: Vec<String>,
@@ -104,6 +131,8 @@ pub struct Checked {
     pub enums: HashMap<ItemRef, EnumInfo>,
     pub builtin_sigs: Vec<FnSig>,
     pub deps: HashMap<ItemRef, BTreeSet<Dep>>,
+    /// Every resolved reference to a top-level item, in checking order.
+    pub refs: Vec<ItemUse>,
 }
 
 impl Checked {
@@ -381,6 +410,7 @@ impl<'p> Checker<'p> {
                                                     .note("only `pub` items can be imported; make it `pub` or use a public API of that module"),
                                             );
                                         }
+                                        self.record_use(*sp, ItemRef { module: mid, index: ii }, None, RefKind::Import);
                                         Binding::Item(ItemRef { module: mid, index: ii })
                                     }
                                     None => {
@@ -704,6 +734,7 @@ impl<'p> Checker<'p> {
         match found {
             Some(r) => {
                 self.dep(Dep::Item(r));
+                self.record_use(path.last().unwrap().1, r, None, RefKind::Type);
                 Ok(r)
             }
             None => {
@@ -857,6 +888,7 @@ impl<'p> Checker<'p> {
             Item::Fn(_) => {
                 if rest.is_empty() {
                     self.dep(Dep::Item(r));
+                    self.record_use(name.1, r, None, RefKind::Value);
                     Ok(Res::Fn(r))
                 } else {
                     Err(Diag::error("E0206", span, format!("`{}` is a function; it has no member `{}`", name.0, rest[0].0)))
@@ -874,6 +906,7 @@ impl<'p> Checker<'p> {
                 match ed.variants.iter().position(|v| v.name.0 == rest[0].0) {
                     Some(idx) => {
                         self.dep(Dep::Item(r));
+                        self.record_use(name.1, r, Some((idx, rest[0].1)), RefKind::Variant);
                         Ok(Res::Variant(EnumRef::User(r), idx))
                     }
                     None => {
@@ -1975,6 +2008,19 @@ impl<'p> Checker<'p> {
                 Diag::error("E0320", span, format!("non-exhaustive match: missing {}", missing.join(", ")))
                     .note("add an arm for each missing case; prefer explicit arms over `_` so that adding a variant later is a compile error at every match"),
             );
+        }
+    }
+}
+
+// ----------------------------------------------------------------------
+// Reference index for agent tooling (`agl users`, `agl rename`). Kept
+// apart from the checking logic: recording never affects diagnostics.
+// ----------------------------------------------------------------------
+
+impl Checker<'_> {
+    fn record_use(&mut self, span: Span, item: ItemRef, variant: Option<(usize, Span)>, kind: RefKind) {
+        if !self.std_mode {
+            self.out.refs.push(ItemUse { span, item, variant, from: self.cur_item, kind });
         }
     }
 }

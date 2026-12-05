@@ -275,6 +275,15 @@ Text and number helpers beyond the basics:
 | `agl context F name` | Context pack: definition + dependency signatures + users |
 | `agl explain CODE` | Long explanation of a diagnostic code |
 | `agl card` | Print the language card |
+| `agl users F NAME [--json]` | Every reference to a definition, with file:line:col and the enclosing definition |
+| `agl effects F NAME [--json]` | Effects a function declares, and the transitive set its callees declare |
+| `agl edit replace F NAME --with SRC` | Replace a definition, including its `///` docs |
+| `agl edit add F --with SRC [--after NAME] [--module a.b]` | Add definitions after NAME, or at the end of a module |
+| `agl edit delete F NAME` | Delete a definition and its docs |
+| `agl rename F NAME NEW_NAME` | Rename a function, type, enum or variant and every reference |
+| `agl fix F [--dry-run] [--json]` | Apply every machine-applicable fix; re-check; repeat (at most 10 rounds) |
+| `agl hash F [--json]` | FNV-1a hashes of each module interface (`agl sig` text, normalized) and each definition |
+| `agl mcp [--root DIR]` | Model Context Protocol server on stdio (see `docs/MCP.md`) |
 
 JSON mode prints one object per line. Diagnostics look like this:
 ```json
@@ -289,3 +298,38 @@ A `fix` replaces the bytes `[start_offset, end_offset)` of `location.file` with
 failures use `"kind":"panic"`. Test results use `"kind":"test"`, and every command
 ends with a `"kind":"summary"` line. Exit codes: 0 success, 1 compile errors,
 2 runtime failure or failing tests.
+
+The agent commands (`users`, `effects`, `edit`, `rename`, `fix`, `hash`) print one
+JSON object with `--json`, whose `"kind"` names the command. NAME is `name` (a
+definition of the entry module, or one it imports by name), `a.b.name`, or
+`Enum.Variant` / `a.b.Enum.Variant` where a variant makes sense (`users`, `rename`).
+SRC is a file, or `-` for standard input.
+
+Structural edits follow one protocol. The new source is parsed first and refused
+unless it is exactly the expected definition(s): one definition with the same name
+for `replace`, one or more definitions with fresh names for `add`, and never a
+`module` or `use` line. `rename` refuses a name that breaks the naming rules, is a
+keyword or built-in type, or collides with a definition or import in the defining
+module or in any module that imports the item by name; it updates the references
+in the program loaded from F (the entry and its imports). Only the edited byte ranges
+change (an item's range includes its `///` docs); all other bytes, comments
+included, are preserved. The whole program is then re-checked and the report lists
+its diagnostics:
+```json
+{"kind":"edit","op":"rename","target":"geometry.shapes.area","applied":true,
+ "rolled_back":false,"files":["..."],"new_name":"surface","sites":6,
+ "errors":0,"introduced":0,"diagnostics":[]}
+```
+`introduced` counts diagnostics that were not present before the edit. With
+`--atomic`, an edit that introduces any is not written (`"rolled_back":true`).
+Without it the edit is written even if the program no longer checks, so multi-step
+refactors can pass through broken states. Edit exit codes: 0 applied and the
+program checks, 1 applied with errors, 3 refused or rolled back (no file changed).
+
+`agl fix` applies the fixes of all diagnostics from the end of each file backwards,
+skipping a fix that overlaps one already chosen (it is retried in the next round),
+re-checks, and repeats until no fixable diagnostic remains or 10 rounds have run.
+
+`agl effects` follows every function a function calls or uses as a value, across
+modules, plus the standard library functions they use; `"pure":true` means that
+neither the function nor anything it reaches declares an effect.
