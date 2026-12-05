@@ -18,6 +18,12 @@ use checker::{Checked, ItemRef};
 use diag::{render_human, render_json, Diag};
 use loader::Program;
 use std::path::Path;
+use std::sync::OnceLock;
+
+/// Global flags that change checking: `--relax=...` rule ablations and
+/// `--no-fixes`. Set once in `real_main`, read by `compile`/`print_diags`.
+static RELAX: OnceLock<checker::Options> = OnceLock::new();
+static NO_FIXES: OnceLock<bool> = OnceLock::new();
 
 const CARD: &str = include_str!("../docs/LANGUAGE_CARD.md");
 
@@ -33,6 +39,8 @@ USAGE:
   agl card                               print the compact language reference
 
 --json prints one JSON object per line (diagnostics, test results, summary).
+Evaluation flags (check, run, test): --relax=labels,methods,shadowing,naming,effects
+switches the named rules off; --no-fixes omits suggested fixes from diagnostics.
 Exit codes: 0 success, 1 compile errors, 2 runtime failure or failing tests.";
 
 fn main() {
@@ -46,7 +54,11 @@ fn main() {
 fn print_diags(prog: &Program, diags: &mut Vec<Diag>, json: bool) {
     diags.sort_by_key(|d| (d.span.file, d.span.start));
     diags.dedup_by(|a, b| a.code == b.code && a.span == b.span && a.message == b.message);
-    for d in diags.iter() {
+    let no_fixes = NO_FIXES.get().copied().unwrap_or(false);
+    for d in diags.iter_mut() {
+        if no_fixes {
+            d.fix = None;
+        }
         if json {
             println!("{}", render_json(d, &prog.sm));
         } else {
@@ -68,7 +80,7 @@ fn compile(path: &str, json: bool) -> Result<(Program, Checked), i32> {
         }
     };
     let ck = if diags.is_empty() {
-        let (ck, d) = checker::check(&prog);
+        let (ck, d) = checker::check_with(&prog, RELAX.get().copied().unwrap_or_default());
         diags.extend(d);
         ck
     } else {
@@ -89,6 +101,18 @@ fn compile(path: &str, json: bool) -> Result<(Program, Checked), i32> {
 
 fn real_main(args: Vec<String>) -> i32 {
     let json = args.iter().any(|a| a == "--json");
+    let _ = NO_FIXES.set(args.iter().any(|a| a == "--no-fixes"));
+    if let Some(list) = args.iter().find_map(|a| a.strip_prefix("--relax=")) {
+        match checker::Options::parse(list) {
+            Ok(o) => {
+                let _ = RELAX.set(o);
+            }
+            Err(e) => {
+                eprintln!("error: {}", e);
+                return 1;
+            }
+        }
+    }
     let all = args.iter().any(|a| a == "--all");
     let (opts, rest): (Vec<String>, Vec<String>) = match args.iter().position(|a| a == "--") {
         Some(i) => (args[..i].to_vec(), args[i + 1..].to_vec()),

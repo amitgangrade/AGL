@@ -1,0 +1,34 @@
+module main
+
+use std.list
+use std.str
+use std.io
+
+type Box = {
+  items: List[Int]
+}
+
+fn area(width: Int, height: Int) -> Int {
+  width * height
+}
+
+fn shout(msg: Str) -> Unit {
+  io.print(str.to_upper(msg))
+}
+
+fn countThings(xs: List[Int]) -> Int {
+  let n = xs.len()
+  let n = n + 1
+  n
+}
+
+test "relaxed" {
+  let b = Box { items: [1, 2, 3] }
+  let xs = b.items.push(4)
+  assert xs.len() == 4
+  assert b.items.contains(2)
+  assert "a,b".split(",") == ["a", "b"]
+  assert area(2, 3) == 6
+  assert countThings(xs) == 5
+  assert list.sum(xs.map(fn(x: Int) -> Int { x * 2 })) == 20
+}

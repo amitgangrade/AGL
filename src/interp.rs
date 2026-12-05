@@ -454,8 +454,22 @@ impl<'p> Interp<'p> {
                 Ok(Self::get_field(&v, &name.0))
             }
             ExprKind::Call { callee, args } => {
-                let f = self.eval(callee)?;
-                let mut argv = Vec::with_capacity(args.len());
+                let mut argv = Vec::with_capacity(args.len() + 1);
+                let f = if let Some(Res::Method(i, local, fields)) = self.ck.res.get(&callee.id) {
+                    // `--relax=methods`: the receiver is the first argument.
+                    let mut v = self.lookup(local);
+                    for f in fields {
+                        v = Self::get_field(&v, f);
+                    }
+                    argv.push(v);
+                    Value::Func(FuncRef::Builtin(*i))
+                } else if let (Some(Res::MethodOn(i)), ExprKind::Field(recv, _)) = (self.ck.res.get(&callee.id), &callee.kind) {
+                    let i = *i;
+                    argv.push(self.eval(recv)?);
+                    Value::Func(FuncRef::Builtin(i))
+                } else {
+                    self.eval(callee)?
+                };
                 for a in args {
                     argv.push(self.eval(&a.value)?);
                 }

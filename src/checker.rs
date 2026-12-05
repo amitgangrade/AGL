@@ -60,6 +60,12 @@ pub enum Res {
     Builtin(usize),
     Variant(EnumRef, usize),
     Record(ItemRef),
+    /// `xs.len()` accepted under `--relax=methods`: builtin `usize` called
+    /// with the local `String` (through the field path) as first argument.
+    Method(usize, String, Vec<String>),
+    /// Like `Method`, for a receiver that is any expression (`f(x).len()`):
+    /// the callee is `Field(receiver, name)` and the receiver is evaluated.
+    MethodOn(usize),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -220,8 +226,47 @@ const VALUE_SYNONYMS: &[(&str, &str, &str)] = &[
     ("assert_eq", "", "use the statement `assert a == b`"),
 ];
 
+/// Rule ablations for the evaluation (`agl check --relax=a,b`). Each flag
+/// switches one rule off so its value can be measured; the default is the
+/// full language.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Options {
+    /// Arguments after the first need no label (E0304 off).
+    pub labels: bool,
+    /// `xs.len()` calls standard-library functions (E0344 off).
+    pub methods: bool,
+    /// Locals may shadow other locals and module items (E0502 off).
+    pub shadowing: bool,
+    /// Naming style is not enforced (E0501 off).
+    pub naming: bool,
+    /// Effects need not be declared (E0401 and E0403 off).
+    pub effects: bool,
+}
+
+impl Options {
+    pub const NAMES: &'static [&'static str] = &["labels", "methods", "shadowing", "naming", "effects"];
+
+    /// Parse a comma-separated list such as `labels,effects`.
+    pub fn parse(list: &str) -> Result<Options, String> {
+        let mut o = Options::default();
+        for n in list.split(',').map(str::trim).filter(|n| !n.is_empty()) {
+            match n {
+                "labels" => o.labels = true,
+                "methods" => o.methods = true,
+                "shadowing" => o.shadowing = true,
+                "naming" => o.naming = true,
+                "effects" => o.effects = true,
+                "all" => o = Options { labels: true, methods: true, shadowing: true, naming: true, effects: true },
+                _ => return Err(format!("unknown rule `{}` for --relax (expected one of: {}, all)", n, Options::NAMES.join(", "))),
+            }
+        }
+        Ok(o)
+    }
+}
+
 pub struct Checker<'p> {
     prog: &'p Program,
+    opts: Options,
     pub diags: Vec<Diag>,
     scopes: Vec<HashMap<String, Binding>>,
     item_names: Vec<HashMap<String, usize>>,
@@ -233,8 +278,13 @@ pub struct Checker<'p> {
 }
 
 pub fn check(prog: &Program) -> (Checked, Vec<Diag>) {
+    check_with(prog, Options::default())
+}
+
+pub fn check_with(prog: &Program, opts: Options) -> (Checked, Vec<Diag>) {
     let mut c = Checker {
         prog,
+        opts,
         diags: vec![],
         scopes: vec![],
         item_names: vec![],
@@ -368,6 +418,9 @@ impl<'p> Checker<'p> {
     }
 
     fn check_name_style(&mut self, name: &Name, upper: bool, what: &str) {
+        if self.opts.naming {
+            return;
+        }
         if upper && !is_camel(&name.0) {
             let fixed = to_camel(&name.0);
             self.diags.push(
@@ -1029,6 +1082,9 @@ impl<'p> Checker<'p> {
     // ------------------------------------------------------------------
 
     fn require_effects(&mut self, cx: &mut FnCtx, eff: &Effects, span: Span, what: &str) {
+        if self.opts.effects {
+            return;
+        }
         for e in eff.set.clone() {
             if cx.effects.open || cx.effects.set.contains(&e) {
                 continue;
@@ -1109,7 +1165,8 @@ impl<'p> Checker<'p> {
         if name.0 != "result" || is_let {
             self.check_name_style(name, false, "variable");
         }
-        if cx.lookup(&name.0).is_some() {
+        if self.opts.shadowing {
+        } else if cx.lookup(&name.0).is_some() {
             self.diags.push(
                 Diag::error("E0502", name.1, format!("`{}` is already defined in this function", name.0))
                     .note("AGL forbids shadowing so every name has exactly one meaning within a function; choose a distinct, descriptive name"),
@@ -1545,6 +1602,12 @@ impl<'p> Checker<'p> {
                     let method = segs.last().unwrap();
                     if let Some(m) = builtin_module_for(&self.resolve(&bt)) {
                         if let Some(i) = std_lib::find(m, &method.0) {
+                            if self.opts.methods {
+                                let name = format!("{}.{}", Self::path_display(&segs[..segs.len() - 1]), method.0);
+                                let fields = segs[1..segs.len() - 1].iter().map(|n| n.0.clone()).collect();
+                                let res = Res::Method(i, segs[0].0.clone(), fields);
+                                return self.check_method_call(cx, callee, name, res, i, bt, args, span);
+                            }
                             let base = Self::path_display(&segs[..segs.len() - 1]);
                             let sig = &self.out.builtin_sigs[i];
                             let mut parts = vec![base.clone()];
@@ -1569,6 +1632,19 @@ impl<'p> Checker<'p> {
             }
         }
 
+        if self.opts.methods {
+            if let ExprKind::Field(recv, method) = &callee.kind {
+                let n = self.diags.len();
+                let rt = self.check_expr(cx, recv);
+                let rt = self.resolve(&rt);
+                if let Some(i) = builtin_module_for(&rt).and_then(|m| std_lib::find(m, &method.0)) {
+                    let name = format!("{}.{}", builtin_module_for(&rt).unwrap(), method.0);
+                    return self.check_method_call(cx, callee, name, Res::MethodOn(i), i, rt, args, span);
+                }
+                // Not a builtin method: fall through; drop the receiver's diagnostics, it is checked again.
+                self.diags.truncate(n);
+            }
+        }
         let (fty, labels, name) = match &callee.kind {
             ExprKind::Path(segs) => {
                 let (t, l) = self.check_path(cx, segs, callee.id, callee.span);
@@ -1613,7 +1689,7 @@ impl<'p> Checker<'p> {
                             .fix(l.1, ls[i].clone(), "use the parameter name"),
                     );
                 }
-                (Some(ls), None) if i > 0 => {
+                (Some(ls), None) if i > 0 && !self.opts.labels => {
                     self.diags.push(
                         Diag::error("E0304", a.value.span, format!("argument {} of `{}` must be labelled `{}:`", i + 1, name, ls[i]))
                             .note("every argument after the first is labelled, so call sites stay correct when reviewed or edited")
@@ -1653,6 +1729,43 @@ impl<'p> Checker<'p> {
         }
         self.require_effects(cx, &eff, callee.span, &name);
         ret
+    }
+
+    /// `recv.f(args)` under `--relax=methods`: type-check it as the
+    /// standard-library call `m.f(recv, args)`. Labels are optional.
+    #[allow(clippy::too_many_arguments)]
+    fn check_method_call(&mut self, cx: &mut FnCtx, callee: &Expr, name: String, res: Res, i: usize, recv: Ty, args: &[Arg], span: Span) -> Ty {
+        self.dep(Dep::Builtin(i));
+        let sig = self.out.builtin_sigs[i].clone();
+        let Ty::Fn(params, ret, eff) = self.instantiate_sig(&sig) else { unreachable!() };
+        self.unify(&params[0], &recv);
+        if args.len() + 1 != params.len() {
+            self.diags.push(Diag::error("E0303", span, format!("`{}` takes {} argument(s) but {} were given", name, params.len() - 1, args.len())));
+            for a in args {
+                self.check_expr(cx, &a.value);
+            }
+            return *ret;
+        }
+        for (k, a) in args.iter().enumerate() {
+            if let Some(l) = &a.label {
+                if l.0 != sig.params[k + 1].0 {
+                    self.diags.push(Diag::error("E0305", l.1, format!("argument {} of `{}` is labelled `{}`, but the parameter is named `{}`", k + 1, name, l.0, sig.params[k + 1].0)));
+                }
+            }
+            let at = self.check_expr(cx, &a.value);
+            let pt = params[k + 1].clone();
+            if !self.unify(&pt, &at) {
+                self.diags.push(Diag::error("E0310", a.value.span, format!("argument {} of `{}` expects `{}`, found `{}`", k + 1, name, self.show(&pt), self.show(&at))));
+            }
+            if let (Ty::Fn(_, _, pe), Ty::Fn(_, _, ae)) = (self.resolve(&pt), self.resolve(&at)) {
+                if pe.open {
+                    self.require_effects(cx, &ae, a.value.span, "the function passed here");
+                }
+            }
+        }
+        self.require_effects(cx, &eff, callee.span, &name);
+        self.out.res.insert(callee.id, res);
+        *ret
     }
 
     fn check_lambda(&mut self, cx: &mut FnCtx, l: &Lambda) -> Ty {
